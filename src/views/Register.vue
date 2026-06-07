@@ -45,7 +45,7 @@ export default {
         return
       }
       try {
-        // 注意：因为配置了代理，直接写 /api 即可，不用写 http://localhost:8080
+        // 注意：配置了代理，直接写 /api 即可，不用写 http://localhost:8080
         const response = await axios.post('/api/user/register', this.formData)
         // 后端返回的是 JSON：{ success: true, message: "注册成功" }
         if (response.data.success) {
