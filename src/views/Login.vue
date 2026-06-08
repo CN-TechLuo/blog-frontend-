@@ -18,6 +18,7 @@
 
 <script>
 import axios from 'axios'
+import { ElMessage } from 'element-plus'
 
 export default {
   name: 'Login',
@@ -32,25 +33,27 @@ export default {
   methods: {
     async login() {
       if (!this.formData.username || !this.formData.password) {
-        this.$message.error('用户名和密码不能为空')
+        ElMessage.error('用户名和密码不能为空')
         return
       }
       try {
         const response = await axios.post('/api/user/login', this.formData)
-        // 登录成功后后端返回 JSON：{ success: true, token: "xxx", username: "xxx" }
         if (response.data.success) {
-          // 存储 token 到 localStorage（浏览器本地存储）
+          // 存储 token 和用户信息
           localStorage.setItem('token', response.data.token)
           localStorage.setItem('username', response.data.username)
-          this.$message.success('登录成功')
+          if (response.data.userId) {
+            localStorage.setItem('userId', response.data.userId)
+          }
+          ElMessage.success('登录成功')
           // 跳转到文章列表页
           this.$router.push('/')
         } else {
-          this.$message.error(response.data.message)
+          ElMessage.error(response.data.message || '登录失败')
         }
       } catch (error) {
         console.error('登录失败', error)
-        this.$message.error('登录失败，请检查用户名或密码')
+        ElMessage.error('登录失败，请检查用户名或密码')
       }
     }
   }
