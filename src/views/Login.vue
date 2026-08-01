@@ -39,13 +39,12 @@ export default {
       try {
         const response = await axios.post('/api/user/login', this.formData)
         if (response.data.success) {
-          // 后端返回结构: { success, message, data: { token, username, userId } }
-          const { token, username, userId } = response.data.data
+          const { token, refreshToken, username, userId } = response.data.data
           localStorage.setItem('token', token)
+          localStorage.setItem('refreshToken', refreshToken)
           localStorage.setItem('username', username)
           localStorage.setItem('userId', userId)
           ElMessage.success('登录成功')
-          // 跳转到文章列表页
           this.$router.push('/')
         } else {
           ElMessage.error(response.data.message || '登录失败')

@@ -1,13 +1,21 @@
 <template>
   <div class="article-list-container">
     <h2>博客列表</h2>
-    <!-- 发布文章按钮 -->
     <div class="toolbar">
-      <el-button type="primary" @click="$router.push('/create')">发布新文章</el-button>
-      <el-button @click="logout">退出登录</el-button>
+      <div class="left">
+        <el-input v-model="keyword" placeholder="搜索文章标题..." style="width: 260px" clearable @keyup.enter="search" @clear="fetchArticles">
+          <template #append>
+            <el-button @click="search">搜索</el-button>
+          </template>
+        </el-input>
+      </div>
+      <div class="right">
+        <el-button type="primary" @click="$router.push('/create')">发布新文章</el-button>
+        <el-button @click="$router.push('/user')">个人中心</el-button>
+        <el-button @click="logout">退出登录</el-button>
+      </div>
     </div>
 
-    <!-- 文章列表表格 -->
     <el-table :data="articles" stripe style="width: 100%">
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="title" label="标题">
@@ -15,6 +23,7 @@
           <el-link type="primary" @click="$router.push(`/article/${row.id}`)">{{ row.title }}</el-link>
         </template>
       </el-table-column>
+      <el-table-column prop="authorName" label="作者" width="120" />
       <el-table-column prop="createTime" label="发布时间" width="180" />
       <el-table-column prop="viewCount" label="阅读量" width="100" />
       <el-table-column label="操作" width="150">
@@ -25,7 +34,6 @@
       </el-table-column>
     </el-table>
 
-    <!-- 分页组件 -->
     <div class="pagination">
       <el-pagination
         background
@@ -47,17 +55,17 @@ export default {
   name: 'ArticleList',
   data() {
     return {
-      articles: [],        // 文章列表数据
-      total: 0,            // 总记录数
-      currentPage: 1,      // 当前页码
-      pageSize: 10         // 每页大小
+      articles: [],
+      total: 0,
+      currentPage: 1,
+      pageSize: 10,
+      keyword: ''
     }
   },
   mounted() {
-    this.fetchArticles()   // 页面加载时获取数据
+    this.fetchArticles()
   },
   methods: {
-    // 获取文章列表
     async fetchArticles() {
       try {
         const token = localStorage.getItem('token')
@@ -68,7 +76,6 @@ export default {
         const response = await axios.get(`/api/article/list?page=${this.currentPage}&pageSize=${this.pageSize}`, {
           headers: { Authorization: `Bearer ${token}` }
         })
-        // 后端返回: { success, message, data: { success, message, data: [...], total, pageSize, page } }
         if (response.data.success) {
           const pageResp = response.data.data
           this.articles = pageResp.data
@@ -81,7 +88,27 @@ export default {
         ElMessage.error('加载失败，请稍后重试')
       }
     },
-    // 删除文章
+    async search() {
+      if (!this.keyword.trim()) {
+        this.fetchArticles()
+        return
+      }
+      try {
+        const token = localStorage.getItem('token')
+        const response = await axios.get('/api/article/search', {
+          params: { keyword: this.keyword, page: this.currentPage, pageSize: this.pageSize },
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        if (response.data.success) {
+          const pageResp = response.data.data
+          this.articles = pageResp.data
+          this.total = pageResp.total
+        }
+      } catch (error) {
+        console.error('搜索失败', error)
+        ElMessage.error('搜索失败')
+      }
+    },
     deleteArticle(id) {
       ElMessageBox.confirm('确定要删除这篇文章吗？', '提示', {
         confirmButtonText: '确定',
@@ -93,10 +120,9 @@ export default {
           const response = await axios.delete(`/api/article/${id}`, {
             headers: { Authorization: `Bearer ${token}` }
           })
-          // 后端返回: { success: true/false, message: "...", data: null }
           if (response.data.success) {
             ElMessage.success(response.data.message || '删除成功')
-            this.fetchArticles()  // 刷新列表
+            this.fetchArticles()
           } else {
             ElMessage.error(response.data.message || '删除失败')
           }
@@ -106,15 +132,19 @@ export default {
         }
       }).catch(() => {})
     },
-    // 分页切换
     handlePageChange(page) {
       this.currentPage = page
-      this.fetchArticles()
+      if (this.keyword.trim()) {
+        this.search()
+      } else {
+        this.fetchArticles()
+      }
     },
-    // 退出登录
     logout() {
       localStorage.removeItem('token')
+      localStorage.removeItem('refreshToken')
       localStorage.removeItem('username')
+      localStorage.removeItem('userId')
       this.$router.push('/login')
       ElMessage.success('已退出登录')
     }
@@ -131,7 +161,10 @@ export default {
   margin-bottom: 20px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
 }
+.left { display: flex; gap: 10px; }
+.right { display: flex; gap: 10px; }
 .pagination {
   margin-top: 20px;
   display: flex;
