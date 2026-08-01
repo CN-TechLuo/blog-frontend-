@@ -39,12 +39,11 @@ export default {
       try {
         const response = await axios.post('/api/user/login', this.formData)
         if (response.data.success) {
-          // 存储 token 和用户信息
-          localStorage.setItem('token', response.data.token)
-          localStorage.setItem('username', response.data.username)
-          if (response.data.userId) {
-            localStorage.setItem('userId', response.data.userId)
-          }
+          // 后端返回结构: { success, message, data: { token, username, userId } }
+          const { token, username, userId } = response.data.data
+          localStorage.setItem('token', token)
+          localStorage.setItem('username', username)
+          localStorage.setItem('userId', userId)
           ElMessage.success('登录成功')
           // 跳转到文章列表页
           this.$router.push('/')
@@ -53,7 +52,8 @@ export default {
         }
       } catch (error) {
         console.error('登录失败', error)
-        ElMessage.error('登录失败，请检查用户名或密码')
+        const msg = error.response?.data?.message || '登录失败，请检查用户名或密码'
+        ElMessage.error(msg)
       }
     }
   }

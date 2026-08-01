@@ -66,10 +66,16 @@ export default {
         const response = await axios.get(`/api/article/${id}`, {
           headers: { Authorization: `Bearer ${token}` }
         })
-        const article = response.data
-        this.form.id = article.id
-        this.form.title = article.title
-        this.form.content = article.content
+        // 后端返回: { success, message, data: { id, title, content, ... } }
+        if (response.data.success) {
+          const article = response.data.data
+          this.form.id = article.id
+          this.form.title = article.title
+          this.form.content = article.content
+        } else {
+          ElMessage.error(response.data.message || '加载文章失败')
+          this.$router.push('/')
+        }
       } catch (error) {
         console.error('获取文章失败', error)
         ElMessage.error('加载文章失败')
@@ -98,12 +104,11 @@ export default {
         }
 
         // 后端返回的是纯文本（如“发布成功，文章ID=xx”或“编辑成功”）
-        if (response.data.includes('成功')) {
-          ElMessage.success(this.isEditMode ? '编辑成功' : '发布成功')
-          // 跳转到文章列表
+        if (response.data.success) {
+          ElMessage.success(response.data.message || (this.isEditMode ? '编辑成功' : '发布成功'))
           this.$router.push('/')
         } else {
-          ElMessage.error(response.data)
+          ElMessage.error(response.data.message || '操作失败')
         }
       } catch (error) {
         console.error('提交失败', error)

@@ -24,6 +24,7 @@
 <script>
 // 导入 axios，用于发送 HTTP 请求
 import axios from 'axios'
+import { ElMessage } from 'element-plus'
 
 export default {
   name: 'Register',
@@ -39,25 +40,36 @@ export default {
   },
   methods: {
     async register() {
-      // 简单校验：用户名和密码不能为空
+      // 前端校验
       if (!this.formData.username || !this.formData.password) {
-        this.$message.error('用户名和密码不能为空')
+        ElMessage.error('用户名和密码不能为空')
+        return
+      }
+      if (this.formData.username.length < 2) {
+        ElMessage.error('用户名至少2位')
+        return
+      }
+      if (this.formData.password.length < 8) {
+        ElMessage.error('密码至少8位')
+        return
+      }
+      if (!/[a-zA-Z]/.test(this.formData.password) || !/\d/.test(this.formData.password)) {
+        ElMessage.error('密码必须同时包含字母和数字')
         return
       }
       try {
-        // 注意：配置了代理，直接写 /api 即可，不用写 http://localhost:8080
         const response = await axios.post('/api/user/register', this.formData)
-        // 后端返回的是 JSON：{ success: true, message: "注册成功" }
         if (response.data.success) {
-          this.$message.success(response.data.message)
-          // 注册成功，跳转到登录页
+          ElMessage.success(response.data.message)
           this.$router.push('/login')
         } else {
-          this.$message.error(response.data.message)
+          ElMessage.error(response.data.message)
         }
       } catch (error) {
         console.error('注册失败', error)
-        this.$message.error('网络错误，请稍后重试')
+        // 优先显示后端返回的校验错误详情
+        const msg = error.response?.data?.message || '网络错误，请稍后重试'
+        ElMessage.error(msg)
       }
     }
   }

@@ -1,38 +1,44 @@
 # blog-frontend
 
-This template should help get you started developing with Vue 3 in Vite.
+博客系统前端 — 基于 Vue 3 + Vite + Element Plus + Axios
 
-## Recommended IDE Setup
+## 功能
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- 用户注册 / 登录
+- 文章列表（分页）
+- 文章详情（浏览量统计、作者操作按钮）
+- 发布 / 编辑 / 删除文章
+- 路由守卫（未登录跳转登录页）
 
-## Recommended Browser Setup
+## 技术栈
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+- Vue 3 (Composition API 可选)
+- Vue Router 4
+- Element Plus 2
+- Axios
+- Vite 8
 
-## Customize configuration
+## 项目启动
 
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
+```bash
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
 npm run dev
 ```
 
-### Compile and Minify for Production
+前端开发服务器默认运行在 `http://localhost:5173`，API 请求通过 Vite proxy 转发至后端 `http://localhost:8080`。
 
-```sh
+## 生产构建
+
+```bash
 npm run build
 ```
+
+产出在 `dist/` 目录。
+
+## 后端仓库
+
+[blog-system](https://github.com/CN-TechLuo/blog-system)
+
+## License
+
+MIT

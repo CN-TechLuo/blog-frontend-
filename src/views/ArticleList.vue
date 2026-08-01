@@ -68,10 +68,11 @@ export default {
         const response = await axios.get(`/api/article/list?page=${this.currentPage}&pageSize=${this.pageSize}`, {
           headers: { Authorization: `Bearer ${token}` }
         })
-        // 后端返回格式：{ success: true, message: "...", data: [...], total: 100, page: 1, pageSize: 10 }
+        // 后端返回: { success, message, data: { success, message, data: [...], total, pageSize, page } }
         if (response.data.success) {
-          this.articles = response.data.data
-          this.total = response.data.total
+          const pageResp = response.data.data
+          this.articles = pageResp.data
+          this.total = pageResp.total
         } else {
           ElMessage.error(response.data.message)
         }
@@ -92,11 +93,12 @@ export default {
           const response = await axios.delete(`/api/article/${id}`, {
             headers: { Authorization: `Bearer ${token}` }
           })
-          if (response.data === '删除成功') {
-            ElMessage.success('删除成功')
+          // 后端返回: { success: true/false, message: "...", data: null }
+          if (response.data.success) {
+            ElMessage.success(response.data.message || '删除成功')
             this.fetchArticles()  // 刷新列表
           } else {
-            ElMessage.error(response.data)
+            ElMessage.error(response.data.message || '删除失败')
           }
         } catch (error) {
           console.error('删除失败', error)

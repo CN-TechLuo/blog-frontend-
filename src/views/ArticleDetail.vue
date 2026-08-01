@@ -56,8 +56,12 @@ export default {
         const response = await axios.get(`/api/article/${id}`, {
           headers: { Authorization: `Bearer ${token}` }
         })
-        // 后端直接返回 Article 对象（或包装在 data 中，根据实际情况调整）
-        this.article = response.data
+        // 后端返回: { success, message, data: { id, title, content, userId, ... } }
+        if (response.data.success) {
+          this.article = response.data.data
+        } else {
+          ElMessage.error(response.data.message || '获取文章失败')
+        }
       } catch (error) {
         console.error('获取文章详情失败', error)
         ElMessage.error('加载文章失败')
@@ -84,11 +88,12 @@ export default {
         const response = await axios.delete(`/api/article/${this.article.id}`, {
           headers: { Authorization: `Bearer ${token}` }
         })
-        if (response.data === '删除成功') {
-          ElMessage.success('删除成功')
+        // 后端返回: { success: true/false, message: "...", data: null }
+        if (response.data.success) {
+          ElMessage.success(response.data.message || '删除成功')
           this.$router.push('/')
         } else {
-          ElMessage.error(response.data)
+          ElMessage.error(response.data.message || '删除失败')
         }
       } catch (error) {
         console.error('删除失败', error)
