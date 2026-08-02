@@ -11,7 +11,7 @@
         <span>发布时间：{{ formatDate(article.createTime) }}</span>
         <span>阅读量：{{ article.viewCount }}</span>
       </div>
-      <div class="content" v-html="article.content"></div>
+      <div class="content" v-html="sanitizedContent"></div>
 
       <div class="actions" v-if="isAuthor">
         <el-button type="primary" @click="$router.push(`/edit/${article.id}`)">编辑</el-button>
@@ -75,7 +75,8 @@
 </template>
 
 <script>
-import axios from 'axios'
+import DOMPurify from 'dompurify'
+import http from '@/utils/http'
 import { ElMessage } from 'element-plus'
 
 export default {
@@ -96,21 +97,21 @@ export default {
   computed: {
     isAuthor() {
       return this.article && this.currentUserId === this.article.userId
+    },
+    sanitizedContent() {
+      return this.article ? DOMPurify.sanitize(this.article.content) : ''
     }
   },
   mounted() {
     this.fetchArticle()
-    this.getCurrentUser()
+    this.loadCurrentUser()
   },
   methods: {
     async fetchArticle() {
       const id = this.$route.params.id
       this.loading = true
       try {
-        const token = localStorage.getItem('token')
-        const response = await axios.get(`/api/article/${id}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        const response = await http.get(`/article/${id}`)
         if (response.data.success) {
           this.article = response.data.data
           this.fetchComments()
@@ -118,7 +119,6 @@ export default {
           ElMessage.error(response.data.message || '获取文章失败')
         }
       } catch (error) {
-        console.error('获取文章详情失败', error)
         ElMessage.error('加载文章失败')
       } finally {
         this.loading = false
@@ -127,7 +127,7 @@ export default {
     async fetchComments() {
       const id = this.$route.params.id
       try {
-        const response = await axios.get(`/api/article/${id}/comments`, {
+        const response = await http.get(`/article/${id}/comments`, {
           params: { page: this.commentPage, pageSize: this.pageSize }
         })
         if (response.data.success) {
@@ -135,13 +135,17 @@ export default {
           this.commentTotal = response.data.data.total
         }
       } catch (error) {
-        console.error('获取评论失败', error)
+        // silently fail for comments
       }
     },
-    getCurrentUser() {
-      const userId = localStorage.getItem('userId')
-      if (userId) {
-        this.currentUserId = parseInt(userId)
+    async loadCurrentUser() {
+      try {
+        const response = await http.get('/user/me')
+        if (response.data.success) {
+          this.currentUserId = response.data.data.id
+        }
+      } catch (error) {
+        // not logged in
       }
     },
     async postComment() {
@@ -151,11 +155,9 @@ export default {
       }
       this.posting = true
       try {
-        const token = localStorage.getItem('token')
         const id = this.$route.params.id
-        const response = await axios.post(`/api/article/${id}/comments`,
-          { content: this.commentText },
-          { headers: { Authorization: `Bearer ${token}` } }
+        const response = await http.post(`/article/${id}/comments`,
+          { content: this.commentText }
         )
         if (response.data.success) {
           ElMessage.success('评论成功')
@@ -166,7 +168,6 @@ export default {
           ElMessage.error(response.data.message || '评论失败')
         }
       } catch (error) {
-        console.error('评论失败', error)
         ElMessage.error('评论失败')
       } finally {
         this.posting = false
@@ -174,10 +175,7 @@ export default {
     },
     async deleteComment(commentId) {
       try {
-        const token = localStorage.getItem('token')
-        const response = await axios.delete(`/api/comment/${commentId}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        const response = await http.delete(`/comment/${commentId}`)
         if (response.data.success) {
           ElMessage.success('删除成功')
           this.fetchComments()
@@ -185,7 +183,6 @@ export default {
           ElMessage.error(response.data.message || '删除失败')
         }
       } catch (error) {
-        console.error('删除评论失败', error)
         ElMessage.error('删除失败')
       }
     },
@@ -201,10 +198,7 @@ export default {
     async deleteArticle() {
       if (!confirm('确定删除这篇文章吗？')) return
       try {
-        const token = localStorage.getItem('token')
-        const response = await axios.delete(`/api/article/${this.article.id}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        const response = await http.delete(`/article/${this.article.id}`)
         if (response.data.success) {
           ElMessage.success(response.data.message || '删除成功')
           this.$router.push('/')
@@ -212,7 +206,6 @@ export default {
           ElMessage.error(response.data.message || '删除失败')
         }
       } catch (error) {
-        console.error('删除失败', error)
         ElMessage.error('删除失败')
       }
     }

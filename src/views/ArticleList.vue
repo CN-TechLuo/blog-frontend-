@@ -49,7 +49,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import http from '@/utils/http'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 export default {
@@ -69,14 +69,12 @@ export default {
   methods: {
     async fetchArticles() {
       try {
-        const token = localStorage.getItem('token')
+        const token = sessionStorage.getItem('token')
         if (!token) {
           this.$router.push('/login')
           return
         }
-        const response = await axios.get(`/api/article/list?page=${this.currentPage}&pageSize=${this.pageSize}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        const response = await http.get(`/article/list?page=${this.currentPage}&pageSize=${this.pageSize}`)
         if (response.data.success) {
           const pageResp = response.data.data
           this.articles = pageResp.data
@@ -85,7 +83,6 @@ export default {
           ElMessage.error(response.data.message)
         }
       } catch (error) {
-        console.error('获取文章列表失败', error)
         ElMessage.error('加载失败，请稍后重试')
       }
     },
@@ -95,10 +92,8 @@ export default {
         return
       }
       try {
-        const token = localStorage.getItem('token')
-        const response = await axios.get('/api/article/search', {
-          params: { keyword: this.keyword, page: this.currentPage, pageSize: this.pageSize },
-          headers: { Authorization: `Bearer ${token}` }
+        const response = await http.get('/article/search', {
+          params: { keyword: this.keyword, page: this.currentPage, pageSize: this.pageSize }
         })
         if (response.data.success) {
           const pageResp = response.data.data
@@ -106,7 +101,6 @@ export default {
           this.total = pageResp.total
         }
       } catch (error) {
-        console.error('搜索失败', error)
         ElMessage.error('搜索失败')
       }
     },
@@ -117,10 +111,7 @@ export default {
         type: 'warning'
       }).then(async () => {
         try {
-          const token = localStorage.getItem('token')
-          const response = await axios.delete(`/api/article/${id}`, {
-            headers: { Authorization: `Bearer ${token}` }
-          })
+          const response = await http.delete(`/article/${id}`)
           if (response.data.success) {
             ElMessage.success(response.data.message || '删除成功')
             this.fetchArticles()
@@ -128,7 +119,6 @@ export default {
             ElMessage.error(response.data.message || '删除失败')
           }
         } catch (error) {
-          console.error('删除失败', error)
           ElMessage.error('删除失败，请稍后重试')
         }
       }).catch(() => {})
@@ -142,10 +132,7 @@ export default {
       }
     },
     logout() {
-      localStorage.removeItem('token')
-      localStorage.removeItem('refreshToken')
-      localStorage.removeItem('username')
-      localStorage.removeItem('userId')
+      sessionStorage.clear()
       this.$router.push('/login')
       ElMessage.success('已退出登录')
     }

@@ -6,7 +6,7 @@
 
     <el-form :model="form" label-width="80px" :rules="rules" ref="formRef">
       <el-form-item label="标题" prop="title">
-        <el-input v-model="form.title" placeholder="请输入标题" />
+        <el-input v-model="form.title" placeholder="请输入标题" maxlength="200" show-word-limit />
       </el-form-item>
 
       <el-form-item label="正文" prop="content">
@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import http from '@/utils/http'
 import { ElMessage } from 'element-plus'
 
 export default {
@@ -43,7 +43,8 @@ export default {
       },
       submitting: false,
       rules: {
-        title: [{ required: true, message: '请输入标题', trigger: 'blur' }],
+        title: [{ required: true, message: '请输入标题', trigger: 'blur' },
+                { max: 200, message: '标题不能超过200字', trigger: 'blur' }],
         content: [{ required: true, message: '请输入正文内容', trigger: 'blur' }]
       }
     }
@@ -62,11 +63,7 @@ export default {
     async fetchArticle() {
       const id = this.$route.params.id
       try {
-        const token = localStorage.getItem('token')
-        const response = await axios.get(`/api/article/${id}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-        // 后端返回: { success, message, data: { id, title, content, ... } }
+        const response = await http.get(`/article/${id}`)
         if (response.data.success) {
           const article = response.data.data
           this.form.id = article.id
@@ -77,7 +74,6 @@ export default {
           this.$router.push('/')
         }
       } catch (error) {
-        console.error('获取文章失败', error)
         ElMessage.error('加载文章失败')
         this.$router.push('/')
       }
@@ -89,18 +85,11 @@ export default {
 
       this.submitting = true
       try {
-        const token = localStorage.getItem('token')
         let response
         if (this.isEditMode) {
-          // 编辑
-          response = await axios.put('/api/article/update', this.form, {
-            headers: { Authorization: `Bearer ${token}` }
-          })
+          response = await http.put('/article/update', this.form)
         } else {
-          // 发布
-          response = await axios.post('/api/article/create', this.form, {
-            headers: { Authorization: `Bearer ${token}` }
-          })
+          response = await http.post('/article/create', this.form)
         }
 
         // 后端返回的是纯文本（如“发布成功，文章ID=xx”或“编辑成功”）
@@ -111,7 +100,6 @@ export default {
           ElMessage.error(response.data.message || '操作失败')
         }
       } catch (error) {
-        console.error('提交失败', error)
         ElMessage.error('操作失败，请稍后重试')
       } finally {
         this.submitting = false

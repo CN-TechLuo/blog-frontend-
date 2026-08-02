@@ -17,7 +17,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import http from '@/utils/http'
 import { ElMessage } from 'element-plus'
 
 export default {
@@ -37,20 +37,19 @@ export default {
         return
       }
       try {
-        const response = await axios.post('/api/user/login', this.formData)
+        const response = await http.post('/user/login', this.formData)
         if (response.data.success) {
           const { token, refreshToken, username, userId } = response.data.data
-          localStorage.setItem('token', token)
-          localStorage.setItem('refreshToken', refreshToken)
-          localStorage.setItem('username', username)
-          localStorage.setItem('userId', userId)
+          sessionStorage.setItem('token', token)
+          sessionStorage.setItem('refreshToken', refreshToken)
+          sessionStorage.setItem('username', username)
+          sessionStorage.setItem('userId', userId)
           ElMessage.success('登录成功')
           this.$router.push('/')
         } else {
           ElMessage.error(response.data.message || '登录失败')
         }
       } catch (error) {
-        console.error('登录失败', error)
         const msg = error.response?.data?.message || '登录失败，请检查用户名或密码'
         ElMessage.error(msg)
       }

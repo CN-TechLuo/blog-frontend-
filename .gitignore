@@ -14,6 +14,26 @@ dist-ssr
 coverage
 *.local
 
+# Environment files (may contain secrets)
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+
+# Secrets & certificates
+*.pem
+*.key
+*.cert
+*.pfx
+*.p12
+*.jks
+
+# Package manager config (may contain auth tokens)
+.npmrc
+.yarnrc
+.yarnrc.yml
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

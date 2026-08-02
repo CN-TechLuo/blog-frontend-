@@ -22,13 +22,11 @@
 </template>
 
 <script>
-// 导入 axios，用于发送 HTTP 请求
-import axios from 'axios'
+import http from '@/utils/http'
 import { ElMessage } from 'element-plus'
 
 export default {
   name: 'Register',
-  // data：组件的数据，必须是函数形式
   data() {
     return {
       formData: {
@@ -40,7 +38,6 @@ export default {
   },
   methods: {
     async register() {
-      // 前端校验
       if (!this.formData.username || !this.formData.password) {
         ElMessage.error('用户名和密码不能为空')
         return
@@ -58,7 +55,7 @@ export default {
         return
       }
       try {
-        const response = await axios.post('/api/user/register', this.formData)
+        const response = await http.post('/user/register', this.formData)
         if (response.data.success) {
           ElMessage.success(response.data.message)
           this.$router.push('/login')
@@ -66,8 +63,6 @@ export default {
           ElMessage.error(response.data.message)
         }
       } catch (error) {
-        console.error('注册失败', error)
-        // 优先显示后端返回的校验错误详情
         const msg = error.response?.data?.message || '网络错误，请稍后重试'
         ElMessage.error(msg)
       }

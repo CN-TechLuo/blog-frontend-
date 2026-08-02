@@ -31,7 +31,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import http from '@/utils/http'
 import { ElMessage } from 'element-plus'
 
 export default {
@@ -59,15 +59,11 @@ export default {
   methods: {
     async fetchUserInfo() {
       try {
-        const token = localStorage.getItem('token')
-        const response = await axios.get('/api/user/me', {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        const response = await http.get('/user/me')
         if (response.data.success) {
           this.userInfo = response.data.data
         }
       } catch (error) {
-        console.error('获取用户信息失败', error)
         ElMessage.error('获取用户信息失败')
       }
     },
@@ -77,19 +73,15 @@ export default {
 
       this.changing = true
       try {
-        const token = localStorage.getItem('token')
-        const response = await axios.put('/api/user/password', this.passwordForm, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        const response = await http.put('/user/password', this.passwordForm)
         if (response.data.success) {
-          ElMessage.success('密码修改成功')
-          this.passwordForm = { oldPassword: '', newPassword: '' }
-          this.$refs.passwordFormRef.resetFields()
+          ElMessage.success('密码修改成功，请重新登录')
+          sessionStorage.clear()
+          this.$router.push('/login')
         } else {
           ElMessage.error(response.data.message || '修改失败')
         }
       } catch (error) {
-        console.error('修改密码失败', error)
         ElMessage.error('修改失败')
       } finally {
         this.changing = false

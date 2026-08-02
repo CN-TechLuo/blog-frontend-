@@ -64,7 +64,7 @@
 </template>
 
 <script>
-import axios from 'axios'
+import http from '@/utils/http'
 import { ElMessage } from 'element-plus'
 
 export default {
@@ -94,10 +94,7 @@ export default {
       if (!valid) return
       this.submitting = true
       try {
-        const token = localStorage.getItem('token')
-        const response = await axios.post('/api/feedback', this.form, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        const response = await http.post('/feedback', this.form)
         if (response.data.success) {
           ElMessage.success('反馈提交成功，感谢您的反馈')
           this.form = { title: '', content: '' }
@@ -108,7 +105,6 @@ export default {
           ElMessage.error(response.data.message || '提交失败')
         }
       } catch (error) {
-        console.error('提交反馈失败', error)
         ElMessage.error('提交失败')
       } finally {
         this.submitting = false
@@ -116,17 +112,15 @@ export default {
     },
     async fetchList() {
       try {
-        const token = localStorage.getItem('token')
-        const response = await axios.get('/api/feedback', {
-          params: { page: this.currentPage, pageSize: this.pageSize },
-          headers: { Authorization: `Bearer ${token}` }
+        const response = await http.get('/feedback', {
+          params: { page: this.currentPage, pageSize: this.pageSize }
         })
         if (response.data.success) {
           this.feedbacks = response.data.data.data
           this.total = response.data.data.total
         }
       } catch (error) {
-        console.error('获取反馈列表失败', error)
+        // silently fail
       }
     },
     showDetail(item) {
