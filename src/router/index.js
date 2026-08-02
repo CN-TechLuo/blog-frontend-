@@ -5,6 +5,7 @@ import ArticleList from '../views/ArticleList.vue'
 import ArticleDetail from '../views/ArticleDetail.vue'
 import ArticleCreate from '../views/ArticleCreate.vue'
 import UserCenter from '../views/UserCenter.vue'
+import Feedback from '../views/Feedback.vue'
 
 const routes = [
   { path: '/login', component: Login },
@@ -13,7 +14,8 @@ const routes = [
   { path: '/article/:id', component: ArticleDetail, meta: { requiresAuth: true } },
   { path: '/create', component: ArticleCreate, meta: { requiresAuth: true } },
   { path: '/edit/:id', component: ArticleCreate, props: true, meta: { requiresAuth: true } },
-  { path: '/user', component: UserCenter, meta: { requiresAuth: true } }
+  { path: '/user', component: UserCenter, meta: { requiresAuth: true } },
+  { path: '/feedback', component: Feedback, meta: { requiresAuth: true } }
 ]
 
 const router = createRouter({

@@ -12,6 +12,7 @@
       <div class="right">
         <el-button type="primary" @click="$router.push('/create')">发布新文章</el-button>
         <el-button @click="$router.push('/user')">个人中心</el-button>
+        <el-button @click="$router.push('/feedback')">帮助反馈</el-button>
         <el-button @click="logout">退出登录</el-button>
       </div>
     </div>
