@@ -10,12 +10,37 @@
       </el-form-item>
 
       <el-form-item label="正文" prop="content">
-        <el-input
-          type="textarea"
-          v-model="form.content"
-          placeholder="请输入正文内容"
-          :rows="15"
-        />
+        <div style="display: flex; flex-direction: column; gap: 8px; width: 100%">
+          <el-input
+            type="textarea"
+            v-model="form.content"
+            placeholder="请输入正文内容"
+            :rows="15"
+          />
+          <div style="display: flex; gap: 8px">
+            <el-button size="small" @click="aiSummarize" :loading="aiSummarizing" :disabled="!form.content">
+              🤖 AI 生成摘要
+            </el-button>
+            <el-button size="small" @click="aiPolish" :loading="aiPolishing" :disabled="!form.content">
+              ✨ AI 润色
+            </el-button>
+          </div>
+        </div>
+      </el-form-item>
+
+      <el-form-item label="封面">
+        <div style="display:flex;align-items:center;gap:10px">
+          <el-upload :show-file-list="false" :auto-upload="false" :on-change="handleCover" accept="image/*">
+            <el-button size="small">选择封面</el-button>
+          </el-upload>
+          <img v-if="form.coverUrl" :src="form.coverUrl" style="height:60px;border-radius:6px" />
+          <el-button v-if="form.coverUrl" size="small" @click="form.coverUrl=''" text>移除</el-button>
+        </div>
+      </el-form-item>
+
+      <el-form-item label="摘要" prop="summary" v-if="form.summary">
+        <el-input v-model="form.summary" type="textarea" :rows="2" maxlength="500" show-word-limit
+          placeholder="AI 生成的摘要，可手动编辑" />
       </el-form-item>
 
       <el-form-item>
@@ -37,11 +62,15 @@ export default {
   data() {
     return {
       form: {
-        id: null,        // 编辑时需要
+        id: null,
         title: '',
-        content: ''
+        content: '',
+        coverUrl: '',
+        summary: ''
       },
       submitting: false,
+      aiSummarizing: false,
+      aiPolishing: false,
       rules: {
         title: [{ required: true, message: '请输入标题', trigger: 'blur' },
                 { max: 200, message: '标题不能超过200字', trigger: 'blur' }],
@@ -51,7 +80,7 @@ export default {
   },
   computed: {
     isEditMode() {
-      return !!this.$route.params.id   // 如果路由中有 id 参数，则为编辑模式
+      return !!this.$route.params.id
     }
   },
   mounted() {
@@ -69,6 +98,8 @@ export default {
           this.form.id = article.id
           this.form.title = article.title
           this.form.content = article.content
+          this.form.coverUrl = article.coverUrl || ''
+          this.form.summary = article.summary || ''
         } else {
           ElMessage.error(response.data.message || '加载文章失败')
           this.$router.push('/')
@@ -78,8 +109,57 @@ export default {
         this.$router.push('/')
       }
     },
+    handleCover(file) {
+      if (!file.raw.type.startsWith('image/')) { ElMessage.error('只支持图片'); return }
+      if (file.raw.size > 2 * 1024 * 1024) { ElMessage.error('图片不能超过 2MB'); return }
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        this.uploadCoverBase64(e.target.result)
+      }
+      reader.readAsDataURL(file.raw)
+    },
+    async uploadCoverBase64(dataUrl) {
+      try {
+        const r = await http.post('/cover/upload', { image: dataUrl })
+        if (r.data.success) this.form.coverUrl = r.data.data
+        else ElMessage.error(r.data.message)
+      } catch (e) { ElMessage.error('封面上传失败') }
+    },
+    async aiSummarize() {
+      if (!this.form.content.trim()) return
+      this.aiSummarizing = true
+      try {
+        const response = await http.post('/ai/summarize', { content: this.form.content })
+        if (response.data.success) {
+          this.form.summary = response.data.data.result
+          ElMessage.success('摘要已生成')
+        } else {
+          ElMessage.warning(response.data.message || 'AI 摘要生成失败')
+        }
+      } catch (error) {
+        ElMessage.error('AI 服务不可用')
+      } finally {
+        this.aiSummarizing = false
+      }
+    },
+    async aiPolish() {
+      if (!this.form.content.trim()) return
+      this.aiPolishing = true
+      try {
+        const response = await http.post('/ai/polish', { content: this.form.content })
+        if (response.data.success) {
+          this.form.content = response.data.data.result
+          ElMessage.success('润色完成')
+        } else {
+          ElMessage.warning(response.data.message || 'AI 润色失败')
+        }
+      } catch (error) {
+        ElMessage.error('AI 服务不可用')
+      } finally {
+        this.aiPolishing = false
+      }
+    },
     async submit() {
-      // 表单验证
       const valid = await this.$refs.formRef.validate().catch(() => false)
       if (!valid) return
 
@@ -92,7 +172,6 @@ export default {
           response = await http.post('/article/create', this.form)
         }
 
-        // 后端返回的是纯文本（如“发布成功，文章ID=xx”或“编辑成功”）
         if (response.data.success) {
           ElMessage.success(response.data.message || (this.isEditMode ? '编辑成功' : '发布成功'))
           this.$router.push('/')

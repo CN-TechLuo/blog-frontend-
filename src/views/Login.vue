@@ -3,14 +3,18 @@
     <h2>用户登录</h2>
     <el-form :model="formData" label-width="80px">
       <el-form-item label="用户名">
-        <el-input v-model="formData.username" placeholder="请输入用户名" />
+        <el-input v-model="formData.username" placeholder="用户名/手机号" />
       </el-form-item>
       <el-form-item label="密码">
-        <el-input type="password" v-model="formData.password" placeholder="请输入密码" />
+        <el-input type="password" show-password v-model="formData.password" placeholder="请输入密码" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="login">登录</el-button>
-        <el-button @click="$router.push('/register')">没有账号？去注册</el-button>
+        <el-link type="primary" @click="$router.push('/register')" style="margin-left:12px">没有账号？去注册</el-link>
+      </el-form-item>
+      <el-form-item>
+        <el-link type="info" @click="$router.push('/forgot-password')">忘记密码？</el-link>
+        <el-link type="info" @click="$router.push('/forgot-username')" style="margin-left:16px">忘记账号？</el-link>
       </el-form-item>
     </el-form>
   </div>
@@ -30,7 +34,21 @@ export default {
       }
     }
   },
+  mounted() {
+    sessionStorage.removeItem('token')
+    sessionStorage.removeItem('refreshToken')
+  },
   methods: {
+    async loadRole() {
+      try {
+        const r = await http.get('/user/me')
+        if (r.data.success) {
+          sessionStorage.setItem('role', r.data.data.role || 'user')
+          sessionStorage.setItem('nickname', r.data.data.nickname || '')
+          sessionStorage.setItem('avatar', r.data.data.avatarUrl || '')
+        }
+      } catch (e) {}
+    },
     async login() {
       if (!this.formData.username || !this.formData.password) {
         ElMessage.error('用户名和密码不能为空')
@@ -44,6 +62,7 @@ export default {
           sessionStorage.setItem('refreshToken', refreshToken)
           sessionStorage.setItem('username', username)
           sessionStorage.setItem('userId', userId)
+          await this.loadRole()
           ElMessage.success('登录成功')
           this.$router.push('/')
         } else {
@@ -60,10 +79,12 @@ export default {
 
 <style scoped>
 .login-container {
-  width: 400px;
-  margin: 100px auto;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  max-width: 400px;
+  margin: 80px auto;
+  padding: 24px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 </style>

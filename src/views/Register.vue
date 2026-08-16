@@ -8,14 +8,17 @@
         <el-input v-model="formData.username" placeholder="请输入用户名" />
       </el-form-item>
       <el-form-item label="密码">
-        <el-input type="password" v-model="formData.password" placeholder="请输入密码" />
+        <el-input type="password" show-password v-model="formData.password" placeholder="8-50位，须含字母、数字和特殊字符" />
       </el-form-item>
       <el-form-item label="邮箱">
         <el-input v-model="formData.email" placeholder="请输入邮箱（可选）" />
       </el-form-item>
+      <el-form-item label="手机号">
+        <el-input v-model="formData.phone" placeholder="请输入手机号（可选）" maxlength="11" />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="register">注册</el-button>
-        <el-button @click="$router.push('/login')">已有账号？去登录</el-button>
+        <el-link type="primary" @click="$router.push('/login')" style="margin-left:12px">已有账号？去登录</el-link>
       </el-form-item>
     </el-form>
   </div>
@@ -32,9 +35,14 @@ export default {
       formData: {
         username: '',
         password: '',
-        email: ''
+        email: '',
+        phone: ''
       }
     }
+  },
+  mounted() {
+    sessionStorage.removeItem('token')
+    sessionStorage.removeItem('refreshToken')
   },
   methods: {
     async register() {
@@ -50,8 +58,17 @@ export default {
         ElMessage.error('密码至少8位')
         return
       }
-      if (!/[a-zA-Z]/.test(this.formData.password) || !/\d/.test(this.formData.password)) {
-        ElMessage.error('密码必须同时包含字母和数字')
+      if (this.formData.phone && !/^\d{11}$/.test(this.formData.phone)) {
+        ElMessage.error('请输入正确的11位手机号或留空')
+        return
+      }
+      if (!/[a-zA-Z]/.test(this.formData.password) || !/\d/.test(this.formData.password) ||
+          !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/.test(this.formData.password)) {
+        ElMessage.error('密码必须同时包含字母、数字和特殊字符')
+        return
+      }
+      if (this.formData.email && !/^[\w.-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(this.formData.email)) {
+        ElMessage.error('邮箱格式不正确')
         return
       }
       try {
@@ -73,10 +90,12 @@ export default {
 
 <style scoped>
 .register-container {
-  width: 400px;
-  margin: 100px auto;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  max-width: 400px;
+  margin: 80px auto;
+  padding: 24px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 </style>

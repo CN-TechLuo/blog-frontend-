@@ -1,21 +1,20 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Login from '../views/Login.vue'
-import Register from '../views/Register.vue'
-import ArticleList from '../views/ArticleList.vue'
-import ArticleDetail from '../views/ArticleDetail.vue'
-import ArticleCreate from '../views/ArticleCreate.vue'
-import UserCenter from '../views/UserCenter.vue'
-import Feedback from '../views/Feedback.vue'
 
 const routes = [
-  { path: '/login', component: Login },
-  { path: '/register', component: Register },
-  { path: '/', component: ArticleList, meta: { requiresAuth: true } },
-  { path: '/article/:id', component: ArticleDetail, meta: { requiresAuth: true } },
-  { path: '/create', component: ArticleCreate, meta: { requiresAuth: true } },
-  { path: '/edit/:id', component: ArticleCreate, props: true, meta: { requiresAuth: true } },
-  { path: '/user', component: UserCenter, meta: { requiresAuth: true } },
-  { path: '/feedback', component: Feedback, meta: { requiresAuth: true } }
+  { path: '/login', component: () => import('../views/Login.vue') },
+  { path: '/register', component: () => import('../views/Register.vue') },
+  { path: '/forgot-password', component: () => import('../views/ForgotPassword.vue') },
+  { path: '/reset-password', component: () => import('../views/ForgotPassword.vue') },
+  { path: '/forgot-username', component: () => import('../views/ForgotUsername.vue') },
+  { path: '/forgot', component: () => import('../views/ForgotPassword.vue') },
+  { path: '/', component: () => import('../views/FeedView.vue'), meta: { requiresAuth: true } },
+  { path: '/article/:id', component: () => import('../views/ArticleDetail.vue'), meta: { requiresAuth: true } },
+  { path: '/create', component: () => import('../views/ArticleCreate.vue'), meta: { requiresAuth: true } },
+  { path: '/edit/:id', component: () => import('../views/ArticleCreate.vue'), props: true, meta: { requiresAuth: true } },
+  { path: '/user', component: () => import('../views/UserCenter.vue'), meta: { requiresAuth: true } },
+  { path: '/feedback', component: () => import('../views/Feedback.vue'), meta: { requiresAuth: true } },
+  { path: '/admin', component: () => import('../views/AdminDashboard.vue'), meta: { requiresAuth: true, roles: ['admin'] } },
+  { path: '/:pathMatch(.*)*', component: () => import('../views/NotFound.vue'), meta: { requiresAuth: true } }
 ]
 
 const router = createRouter({
@@ -28,12 +27,14 @@ router.beforeEach((to, from, next) => {
     const token = sessionStorage.getItem('token')
     if (!token) {
       next('/login')
-    } else {
-      next()
+      return
     }
-  } else {
-    next()
+    if (to.meta.roles && !to.meta.roles.includes(sessionStorage.getItem('role'))) {
+      next('/')
+      return
+    }
   }
+  next()
 })
 
 export default router
