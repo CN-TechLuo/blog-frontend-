@@ -17,6 +17,9 @@
         <el-link type="info" @click="$router.push('/forgot-username')" style="margin-left:16px">忘记账号？</el-link>
       </el-form-item>
     </el-form>
+    <div class="browse-link">
+      <el-link type="primary" @click="$router.push('/')">← 暂不登录，返回首页浏览</el-link>
+    </div>
   </div>
 </template>
 
@@ -64,7 +67,8 @@ export default {
           sessionStorage.setItem('userId', userId)
           await this.loadRole()
           ElMessage.success('登录成功')
-          this.$router.push('/')
+          const redirect = this.$route.query.redirect
+          this.$router.push(typeof redirect === 'string' && redirect ? redirect : '/')
         } else {
           ElMessage.error(response.data.message || '登录失败')
         }
@@ -86,5 +90,11 @@ export default {
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow);
+}
+.browse-link {
+  text-align: center;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 </style>

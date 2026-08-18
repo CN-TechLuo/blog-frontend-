@@ -25,7 +25,7 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const token = sessionStorage.getItem('token')
   if (to.meta.requiresAuth && !token) {
-    next('/login')
+    next({ path: '/login', query: { redirect: to.fullPath } })
     return
   }
   if (to.meta.roles && !to.meta.roles.includes(sessionStorage.getItem('role'))) {

@@ -125,7 +125,7 @@ export default {
     handleTabChange(tab) {
       if (tab === 'following' && !sessionStorage.getItem('token')) {
         ElMessage.warning('请先登录后查看关注流')
-        this.$router.push('/login')
+        this.$router.push({ path: '/login', query: { redirect: this.$route.fullPath } })
         return
       }
       this.page = 1; this.activeTab = tab; this.keyword = ''; this.loadFeed()
@@ -133,7 +133,7 @@ export default {
     openAi() {
       if (!sessionStorage.getItem('token')) {
         ElMessage.warning('请先登录后使用 AI 助手')
-        this.$router.push('/login')
+        this.$router.push({ path: '/login', query: { redirect: this.$route.fullPath } })
         return
       }
       this.showAiPanel = true
@@ -141,7 +141,7 @@ export default {
     requireLogin() {
       if (sessionStorage.getItem('token')) return true
       ElMessage.warning('请先登录')
-      this.$router.push('/login')
+      this.$router.push({ path: '/login', query: { redirect: this.$route.fullPath } })
       return false
     },
     handlePageChange(p) { this.page = p; this.keyword ? this.search() : this.loadFeed() },
