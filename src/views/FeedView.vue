@@ -55,6 +55,11 @@
       <button class="fab" @click="openAi">✍️</button>
     </el-tooltip>
 
+    <!-- 左下角管理员联系邮箱 -->
+    <div v-if="contactEmail" class="contact-badge">
+      📧 联系管理员：<a :href="`mailto:${contactEmail}`">{{ contactEmail }}</a>
+    </div>
+
     <!-- AI 写作弹窗 -->
     <AiWritingPanel v-model="showAiPanel" />
 
@@ -89,7 +94,7 @@ export default {
   data() {
     return {
       activeTab: 'hot', articles: [], total: 0, page: 1, pageSize: 9, loading: false,
-      showAiPanel: false, gradients: GRADS, keyword: '',
+      showAiPanel: false, gradients: GRADS, keyword: '', contactEmail: '',
       tabs: [
         { label: '推荐', value: 'hot', icon: '🔥' },
         { label: '关注', value: 'following', icon: '👥' },
@@ -100,6 +105,7 @@ export default {
   mounted() {
     const kw = this.$route.query.kw
     if (kw) { this.keyword = String(kw); this.search() } else { this.loadFeed() }
+    this.fetchContactEmail()
   },
   watch: {
     '$route.query.kw'(val) {
@@ -107,6 +113,12 @@ export default {
     }
   },
   methods: {
+    async fetchContactEmail() {
+      try {
+        const r = await http.get('/site/contact-email')
+        if (r.data.success) this.contactEmail = r.data.data.contactEmail || ''
+      } catch (e) {}
+    },
     async loadFeed() {
       this.loading = true
       try {
@@ -198,6 +210,9 @@ export default {
 .stat.bookmarked { color: #e6a23c; }
 .fab { position: fixed; bottom: 30px; right: 30px; width: 52px; height: 52px; border-radius: 50%; border: none; font-size: 22px; cursor: pointer; background: linear-gradient(135deg, #667eea, #764ba2); box-shadow: 0 4px 16px rgba(102,126,234,0.4); transition: transform 0.3s; z-index: 50; }
 .fab:hover { transform: scale(1.1); }
+.contact-badge { position: fixed; left: 20px; bottom: 20px; z-index: 40; padding: 8px 14px; border-radius: 18px; background: var(--card-bg); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 12px; color: var(--text-secondary); }
+.contact-badge a { color: var(--primary); text-decoration: none; }
+.contact-badge a:hover { text-decoration: underline; }
 .empty { text-align: center; padding: 80px 0; color: var(--text-secondary); }
 .empty-icon { font-size: 48px; margin-bottom: 12px; }
 .pagination { display: flex; justify-content: center; margin-top: 24px; }

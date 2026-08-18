@@ -3,6 +3,12 @@
     <el-button type="text" @click="$router.push('/')">&lt; 返回列表</el-button>
     <h2>帮助与反馈</h2>
 
+    <el-alert v-if="contactEmail" type="info" :closable="false" style="margin-top: 16px">
+      <template #title>
+        如需紧急帮助，请联系管理员邮箱：<a :href="`mailto:${contactEmail}`" style="color: var(--primary)">{{ contactEmail }}</a>
+      </template>
+    </el-alert>
+
     <el-card style="margin-top: 20px">
       <template #header>提交反馈</template>
       <el-form :model="form" label-width="80px" :rules="rules" ref="formRef">
@@ -82,13 +88,21 @@ export default {
       currentPage: 1,
       pageSize: 10,
       detailVisible: false,
-      selectedFeedback: null
+      selectedFeedback: null,
+      contactEmail: ''
     }
   },
   mounted() {
     this.fetchList()
+    this.fetchContactEmail()
   },
   methods: {
+    async fetchContactEmail() {
+      try {
+        const r = await http.get('/site/contact-email')
+        if (r.data.success) this.contactEmail = r.data.data.contactEmail || ''
+      } catch (e) {}
+    },
     async submit() {
       const valid = await this.$refs.formRef.validate().catch(() => false)
       if (!valid) return

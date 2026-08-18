@@ -12,6 +12,16 @@
           <el-statistic title="反馈数" :value="stats.feedback" />
           <el-statistic title="点赞数" :value="stats.likes" />
         </div>
+
+        <el-card style="margin-top:24px;max-width:520px">
+          <template #header>站点设置</template>
+          <div class="email-setting">
+            <el-input v-model="contactEmail" placeholder="管理员联系邮箱（浏览页左下角与反馈页展示，留空则不显示）" clearable style="flex:1">
+              <template #prepend>管理员邮箱</template>
+            </el-input>
+            <el-button type="primary" @click="saveContactEmail" :loading="savingEmail">保存</el-button>
+          </div>
+        </el-card>
       </el-tab-pane>
 
       <el-tab-pane label="用户管理" name="users">
@@ -84,13 +94,41 @@ export default {
   data() {
     return {
       tab: 'stats', stats: null,
+      contactEmail: '', savingEmail: false,
       users: [], usersTotal: 0, usersPage: 1, usersPageSize: 20,
       articles: [], articlesTotal: 0, articlesPage: 1, articlesPageSize: 20,
       feedbacks: [], feedbacksTotal: 0, feedbacksPage: 1, feedbacksPageSize: 20
     }
   },
-  mounted() { this.loadStats() },
+  mounted() { this.loadStats(); this.loadContactEmail() },
   methods: {
+    async loadContactEmail() {
+      try {
+        const r = await http.get('/admin/contact-email')
+        if (r.data.success) this.contactEmail = r.data.data.contactEmail || ''
+      } catch (e) {}
+    },
+    async saveContactEmail() {
+      const email = this.contactEmail.trim()
+      if (email && !/^[\w.-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(email)) {
+        ElMessage.error('邮箱格式不正确')
+        return
+      }
+      this.savingEmail = true
+      try {
+        const r = await http.put('/admin/contact-email', { email })
+        if (r.data.success) {
+          ElMessage.success('已保存')
+          this.contactEmail = email
+        } else {
+          ElMessage.error(r.data.message || '保存失败')
+        }
+      } catch (e) {
+        ElMessage.error('保存失败')
+      } finally {
+        this.savingEmail = false
+      }
+    },
     async loadStats() {
       try { const r = await http.get('/admin/stats'); if (r.data.success) this.stats = r.data.data } catch (e) {}
     },
@@ -147,4 +185,6 @@ export default {
 <style scoped>
 .admin-dashboard { max-width: 960px; margin: 30px auto; padding: 20px; }
 .stat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 16px; }
+.email-setting { display: flex; gap: 10px; align-items: center; }
+@media (max-width: 768px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
 </style>
