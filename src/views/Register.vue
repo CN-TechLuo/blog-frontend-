@@ -1,8 +1,6 @@
 <template>
-  <!-- 模板部分：HTML结构 -->
   <div class="register-container">
     <h2>用户注册</h2>
-    <!-- 表单：绑定 formData 数据，提交时调用 register 方法 -->
     <el-form :model="formData" label-width="80px">
       <el-form-item label="用户名">
         <el-input v-model="formData.username" placeholder="请输入用户名" />
