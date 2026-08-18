@@ -15,15 +15,18 @@
           <p style="font-size:13px;color:var(--text-secondary);margin-bottom:8px">该邮箱关联的账号：</p>
           <el-tag v-for="u in usernames" :key="u" style="margin:2px 6px" size="large">{{ u }}</el-tag>
           <div style="margin-top:16px">
-            <el-link type="primary" @click="$router.push('/forgot-password')">记得账号？去重置密码</el-link>
+            <el-link type="primary" @click="goForgot('forgot-password')">记得账号？去重置密码</el-link>
           </div>
         </div>
       </div>
 
       <div style="margin-top:12px;text-align:center;font-size:13px">
-        <el-link type="primary" @click="$router.push('/login')">返回登录</el-link>
+        <el-link type="primary" @click="goLogin">返回登录</el-link>
       </div>
     </el-card>
+    <div class="browse-link">
+      <el-link type="primary" @click="goBrowse">← 暂不找回，返回继续浏览</el-link>
+    </div>
   </div>
 </template>
 
@@ -37,6 +40,21 @@ export default {
     return { email: '', loading: false, searched: false, usernames: [] }
   },
   methods: {
+    redirectQuery() {
+      const redirect = this.$route.query.redirect
+      return typeof redirect === 'string' && redirect ? { redirect } : {}
+    },
+    goLogin() {
+      this.$router.push({ path: '/login', query: this.redirectQuery() })
+    },
+    goForgot(path) {
+      this.$router.push({ path, query: this.redirectQuery() })
+    },
+    goBrowse() {
+      const redirect = this.$route.query.redirect
+      const target = typeof redirect === 'string' && (redirect === '/' || redirect.startsWith('/article/')) ? redirect : '/'
+      this.$router.push(target)
+    },
     async find() {
       if (!this.email.trim() || !/^[\w.-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(this.email.trim())) {
         return ElMessage.warning('请输入正确的邮箱地址')
@@ -59,6 +77,7 @@ export default {
 </script>
 
 <style scoped>
-.recovery-container { display: flex; justify-content: center; padding: 60px 20px; }
+.recovery-container { display: flex; flex-direction: column; align-items: center; padding: 60px 20px; }
 .recovery-card { width: 420px; }
+.browse-link { margin-top: 16px; text-align: center; }
 </style>

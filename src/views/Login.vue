@@ -10,11 +10,11 @@
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="login">登录</el-button>
-        <el-link type="primary" @click="$router.push('/register')" style="margin-left:12px">没有账号？去注册</el-link>
+        <el-link type="primary" @click="goRegister" style="margin-left:12px">没有账号？去注册</el-link>
       </el-form-item>
       <el-form-item>
-        <el-link type="info" @click="$router.push('/forgot-password')">忘记密码？</el-link>
-        <el-link type="info" @click="$router.push('/forgot-username')" style="margin-left:16px">忘记账号？</el-link>
+        <el-link type="info" @click="goForgot('forgot-password')">忘记密码？</el-link>
+        <el-link type="info" @click="goForgot('forgot-username')" style="margin-left:16px">忘记账号？</el-link>
       </el-form-item>
     </el-form>
     <div class="browse-link">
@@ -42,6 +42,16 @@ export default {
     sessionStorage.removeItem('refreshToken')
   },
   methods: {
+    redirectQuery() {
+      const redirect = this.$route.query.redirect
+      return typeof redirect === 'string' && redirect ? { redirect } : {}
+    },
+    goRegister() {
+      this.$router.push({ path: '/register', query: this.redirectQuery() })
+    },
+    goForgot(path) {
+      this.$router.push({ path, query: this.redirectQuery() })
+    },
     goBrowse() {
       const redirect = this.$route.query.redirect
       const target = typeof redirect === 'string' && this.isPublicPath(redirect) ? redirect : '/'

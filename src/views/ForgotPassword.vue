@@ -15,7 +15,7 @@
             发送重置凭证
           </el-button>
           <div style="margin-top:12px;text-align:center;font-size:13px;color:var(--text-secondary)">
-            <el-link type="primary" @click="$router.push('/forgot-username')">忘记账号？通过邮箱找回</el-link>
+            <el-link type="primary" @click="goForgot('forgot-username')">忘记账号？通过邮箱找回</el-link>
           </div>
         </el-form>
       </div>
@@ -36,7 +36,14 @@
           </el-button>
         </el-form>
       </div>
+
+      <div style="margin-top:12px;text-align:center;font-size:13px">
+        <el-link type="primary" @click="goLogin">返回登录</el-link>
+      </div>
     </el-card>
+    <div class="browse-link">
+      <el-link type="primary" @click="goBrowse">← 暂不找回，返回继续浏览</el-link>
+    </div>
   </div>
 </template>
 
@@ -57,6 +64,21 @@ export default {
     if (token) { this.step = 2; this.form.token = String(token) }
   },
   methods: {
+    redirectQuery() {
+      const redirect = this.$route.query.redirect
+      return typeof redirect === 'string' && redirect ? { redirect } : {}
+    },
+    goLogin() {
+      this.$router.push({ path: '/login', query: this.redirectQuery() })
+    },
+    goForgot(path) {
+      this.$router.push({ path, query: this.redirectQuery() })
+    },
+    goBrowse() {
+      const redirect = this.$route.query.redirect
+      const target = typeof redirect === 'string' && (redirect === '/' || redirect.startsWith('/article/')) ? redirect : '/'
+      this.$router.push(target)
+    },
     async requestReset() {
       if (!this.form.account.trim()) return ElMessage.warning('请输入账号')
       if (!this.form.verify.trim()) return ElMessage.warning('请输入绑定的邮箱或手机号')
@@ -103,6 +125,7 @@ export default {
 </script>
 
 <style scoped>
-.recovery-container { display: flex; justify-content: center; padding: 60px 20px; }
+.recovery-container { display: flex; flex-direction: column; align-items: center; padding: 60px 20px; }
 .recovery-card { width: 420px; }
+.browse-link { margin-top: 16px; text-align: center; }
 </style>
