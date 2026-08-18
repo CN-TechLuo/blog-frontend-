@@ -75,9 +75,7 @@ export default {
       this.$router.push({ path, query: this.redirectQuery() })
     },
     goBrowse() {
-      const redirect = this.$route.query.redirect
-      const target = typeof redirect === 'string' && (redirect === '/' || redirect.startsWith('/article/')) ? redirect : '/'
-      this.$router.push(target)
+      this.$router.push('/')
     },
     async requestReset() {
       if (!this.form.account.trim()) return ElMessage.warning('请输入账号')

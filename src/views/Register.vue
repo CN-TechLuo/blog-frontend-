@@ -53,12 +53,7 @@ export default {
       this.$router.push({ path: '/login', query: typeof redirect === 'string' && redirect ? { redirect } : {} })
     },
     goBrowse() {
-      const redirect = this.$route.query.redirect
-      const target = typeof redirect === 'string' && this.isPublicPath(redirect) ? redirect : '/'
-      this.$router.push(target)
-    },
-    isPublicPath(p) {
-      return p === '/' || p.startsWith('/article/')
+      this.$router.push('/')
     },
     async register() {
       if (!this.formData.username || !this.formData.password) {

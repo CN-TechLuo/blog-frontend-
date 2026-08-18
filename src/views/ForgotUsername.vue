@@ -51,9 +51,7 @@ export default {
       this.$router.push({ path, query: this.redirectQuery() })
     },
     goBrowse() {
-      const redirect = this.$route.query.redirect
-      const target = typeof redirect === 'string' && (redirect === '/' || redirect.startsWith('/article/')) ? redirect : '/'
-      this.$router.push(target)
+      this.$router.push('/')
     },
     async find() {
       if (!this.email.trim() || !/^[\w.-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(this.email.trim())) {

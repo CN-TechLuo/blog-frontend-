@@ -53,12 +53,7 @@ export default {
       this.$router.push({ path, query: this.redirectQuery() })
     },
     goBrowse() {
-      const redirect = this.$route.query.redirect
-      const target = typeof redirect === 'string' && this.isPublicPath(redirect) ? redirect : '/'
-      this.$router.push(target)
-    },
-    isPublicPath(p) {
-      return p === '/' || p.startsWith('/article/')
+      this.$router.push('/')
     },
     async loadRole() {
       try {
