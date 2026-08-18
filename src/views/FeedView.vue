@@ -52,7 +52,7 @@
 
     <!-- 浮动按钮 -->
     <el-tooltip content="AI 写作" placement="left">
-      <button class="fab" @click="showAiPanel = true">✍️</button>
+      <button class="fab" @click="openAi">✍️</button>
     </el-tooltip>
 
     <!-- AI 写作弹窗 -->
@@ -122,9 +122,31 @@ export default {
         if (r.data.success) { this.articles = r.data.data.data; this.total = r.data.data.total }
       } catch (e) {} finally { this.loading = false }
     },
-    handleTabChange(tab) { this.page = 1; this.activeTab = tab; this.keyword = ''; this.loadFeed() },
+    handleTabChange(tab) {
+      if (tab === 'following' && !sessionStorage.getItem('token')) {
+        ElMessage.warning('请先登录后查看关注流')
+        this.$router.push('/login')
+        return
+      }
+      this.page = 1; this.activeTab = tab; this.keyword = ''; this.loadFeed()
+    },
+    openAi() {
+      if (!sessionStorage.getItem('token')) {
+        ElMessage.warning('请先登录后使用 AI 助手')
+        this.$router.push('/login')
+        return
+      }
+      this.showAiPanel = true
+    },
+    requireLogin() {
+      if (sessionStorage.getItem('token')) return true
+      ElMessage.warning('请先登录')
+      this.$router.push('/login')
+      return false
+    },
     handlePageChange(p) { this.page = p; this.keyword ? this.search() : this.loadFeed() },
     async toggleLike(item) {
+      if (!this.requireLogin()) return
       try {
         const method = item.isLiked ? 'delete' : 'post'
         const r = await http({ method, url: `/social/like/${item.id}` })
@@ -136,6 +158,7 @@ export default {
       } catch (e) {}
     },
     async toggleBookmark(item) {
+      if (!this.requireLogin()) return
       try {
         const method = item.isBookmarked ? 'delete' : 'post'
         const r = await http({ method, url: `/social/bookmark/${item.id}` })

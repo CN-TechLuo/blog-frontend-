@@ -118,13 +118,21 @@ export default {
       } catch (e) {}
     },
     async loadCurrentUser() {
+      if (!sessionStorage.getItem('token')) { this.currentUserId = null; return }
       try { const r = await http.get('/user/me'); if (r.data.success) this.currentUserId = r.data.data.id } catch (e) {}
+    },
+    requireLogin() {
+      if (sessionStorage.getItem('token')) return true
+      ElMessage.warning('请先登录')
+      this.$router.push('/login')
+      return false
     },
     handleScroll() {
       const h = document.documentElement.scrollHeight - window.innerHeight
       this.progress = h > 0 ? (window.scrollY / h) * 100 : 0
     },
     async toggleLike() {
+      if (!this.requireLogin()) return
       try {
         const method = this.article.isLiked ? 'delete' : 'post'
         const r = await http({ method, url: `/social/like/${this.article.id}` })
@@ -136,6 +144,7 @@ export default {
       } catch (e) {}
     },
     async toggleBookmark() {
+      if (!this.requireLogin()) return
       try {
         const method = this.article.isBookmarked ? 'delete' : 'post'
         const r = await http({ method, url: `/social/bookmark/${this.article.id}` })
@@ -146,6 +155,7 @@ export default {
       } catch (e) {}
     },
     async toggleFollow() {
+      if (!this.requireLogin()) return
       if (!this.article) return; this.followLoading = true
       try {
         const method = this.isFollowing ? 'delete' : 'post'
@@ -160,6 +170,7 @@ export default {
       else ElMessage.info(url)
     },
     async postComment() {
+      if (!this.requireLogin()) return
       if (!this.commentText.trim()) return ElMessage.warning('评论内容不能为空')
       this.posting = true
       try {
