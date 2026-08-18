@@ -18,9 +18,12 @@
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="register">注册</el-button>
-        <el-link type="primary" @click="$router.push('/login')" style="margin-left:12px">已有账号？去登录</el-link>
+        <el-link type="primary" @click="goLogin" style="margin-left:12px">已有账号？去登录</el-link>
       </el-form-item>
     </el-form>
+    <div class="browse-link">
+      <el-link type="primary" @click="$router.push('/')">← 暂不注册，返回首页浏览</el-link>
+    </div>
   </div>
 </template>
 
@@ -45,6 +48,10 @@ export default {
     sessionStorage.removeItem('refreshToken')
   },
   methods: {
+    goLogin() {
+      const redirect = this.$route.query.redirect
+      this.$router.push({ path: '/login', query: typeof redirect === 'string' && redirect ? { redirect } : {} })
+    },
     async register() {
       if (!this.formData.username || !this.formData.password) {
         ElMessage.error('用户名和密码不能为空')
@@ -75,7 +82,8 @@ export default {
         const response = await http.post('/user/register', this.formData)
         if (response.data.success) {
           ElMessage.success(response.data.message)
-          this.$router.push('/login')
+          const redirect = this.$route.query.redirect
+          this.$router.push({ path: '/login', query: typeof redirect === 'string' && redirect ? { redirect } : {} })
         } else {
           ElMessage.error(response.data.message)
         }
@@ -97,5 +105,11 @@ export default {
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow);
+}
+.browse-link {
+  text-align: center;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 </style>
