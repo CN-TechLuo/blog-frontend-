@@ -22,7 +22,7 @@
       </el-form-item>
     </el-form>
     <div class="browse-link">
-      <el-link type="primary" @click="$router.push('/')">← 暂不注册，返回首页浏览</el-link>
+      <el-link type="primary" @click="goBrowse">← 暂不注册，返回继续浏览</el-link>
     </div>
   </div>
 </template>
@@ -51,6 +51,14 @@ export default {
     goLogin() {
       const redirect = this.$route.query.redirect
       this.$router.push({ path: '/login', query: typeof redirect === 'string' && redirect ? { redirect } : {} })
+    },
+    goBrowse() {
+      const redirect = this.$route.query.redirect
+      const target = typeof redirect === 'string' && this.isPublicPath(redirect) ? redirect : '/'
+      this.$router.push(target)
+    },
+    isPublicPath(p) {
+      return p === '/' || p.startsWith('/article/')
     },
     async register() {
       if (!this.formData.username || !this.formData.password) {

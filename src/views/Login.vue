@@ -18,7 +18,7 @@
       </el-form-item>
     </el-form>
     <div class="browse-link">
-      <el-link type="primary" @click="$router.push('/')">← 暂不登录，返回首页浏览</el-link>
+      <el-link type="primary" @click="goBrowse">← 暂不登录，返回继续浏览</el-link>
     </div>
   </div>
 </template>
@@ -42,6 +42,14 @@ export default {
     sessionStorage.removeItem('refreshToken')
   },
   methods: {
+    goBrowse() {
+      const redirect = this.$route.query.redirect
+      const target = typeof redirect === 'string' && this.isPublicPath(redirect) ? redirect : '/'
+      this.$router.push(target)
+    },
+    isPublicPath(p) {
+      return p === '/' || p.startsWith('/article/')
+    },
     async loadRole() {
       try {
         const r = await http.get('/user/me')
