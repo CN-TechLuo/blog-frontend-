@@ -25,13 +25,14 @@
       </div>
     </el-card>
     <div class="browse-link">
-      <el-link type="primary" @click="goBrowse">← 暂不找回，返回继续浏览</el-link>
+      <el-link type="primary" @click="goBrowse($router)">← 暂不找回，返回继续浏览</el-link>
     </div>
   </div>
 </template>
 
 <script>
 import http from '@/utils/http'
+import { redirectQuery, goBrowse } from '@/utils/guestNav'
 import { ElMessage } from 'element-plus'
 
 export default {
@@ -40,18 +41,13 @@ export default {
     return { email: '', loading: false, searched: false, usernames: [] }
   },
   methods: {
-    redirectQuery() {
-      const redirect = this.$route.query.redirect
-      return typeof redirect === 'string' && redirect ? { redirect } : {}
-    },
+    redirectQuery,
+    goBrowse,
     goLogin() {
-      this.$router.push({ path: '/login', query: this.redirectQuery() })
+      this.$router.push({ path: '/login', query: this.redirectQuery(this.$route) })
     },
     goForgot(path) {
-      this.$router.push({ path, query: this.redirectQuery() })
-    },
-    goBrowse() {
-      this.$router.push('/')
+      this.$router.push({ path, query: this.redirectQuery(this.$route) })
     },
     async find() {
       if (!this.email.trim() || !/^[\w.-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(this.email.trim())) {

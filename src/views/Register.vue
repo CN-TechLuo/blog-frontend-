@@ -14,19 +14,27 @@
       <el-form-item label="手机号">
         <el-input v-model="formData.phone" placeholder="请输入手机号（可选）" maxlength="11" />
       </el-form-item>
+      <el-form-item prop="agreed">
+        <el-checkbox v-model="agreed">
+          我已阅读并同意
+          <el-link type="primary" @click.stop="$router.push('/agreement')">《用户协议》</el-link> 与
+          <el-link type="primary" @click.stop="$router.push('/privacy')">《隐私政策》</el-link>
+        </el-checkbox>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="register">注册</el-button>
         <el-link type="primary" @click="goLogin" style="margin-left:12px">已有账号？去登录</el-link>
       </el-form-item>
     </el-form>
     <div class="browse-link">
-      <el-link type="primary" @click="goBrowse">← 暂不注册，返回继续浏览</el-link>
+      <el-link type="primary" @click="goBrowse($router)">← 暂不注册，返回继续浏览</el-link>
     </div>
   </div>
 </template>
 
 <script>
 import http from '@/utils/http'
+import { redirectQuery, goBrowse } from '@/utils/guestNav'
 import { ElMessage } from 'element-plus'
 
 export default {
@@ -38,7 +46,8 @@ export default {
         password: '',
         email: '',
         phone: ''
-      }
+      },
+      agreed: false
     }
   },
   mounted() {
@@ -46,14 +55,16 @@ export default {
     sessionStorage.removeItem('refreshToken')
   },
   methods: {
+    redirectQuery,
+    goBrowse,
     goLogin() {
-      const redirect = this.$route.query.redirect
-      this.$router.push({ path: '/login', query: typeof redirect === 'string' && redirect ? { redirect } : {} })
-    },
-    goBrowse() {
-      this.$router.push('/')
+      this.$router.push({ path: '/login', query: this.redirectQuery(this.$route) })
     },
     async register() {
+      if (!this.agreed) {
+        ElMessage.warning('请先阅读并同意用户协议与隐私政策')
+        return
+      }
       if (!this.formData.username || !this.formData.password) {
         ElMessage.error('用户名和密码不能为空')
         return
@@ -83,8 +94,7 @@ export default {
         const response = await http.post('/user/register', this.formData)
         if (response.data.success) {
           ElMessage.success(response.data.message)
-          const redirect = this.$route.query.redirect
-          this.$router.push({ path: '/login', query: typeof redirect === 'string' && redirect ? { redirect } : {} })
+          this.$router.push({ path: '/login', query: this.redirectQuery(this.$route) })
         } else {
           ElMessage.error(response.data.message)
         }

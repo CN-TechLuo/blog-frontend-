@@ -122,7 +122,10 @@ export default {
       this.searchKeyword = ''
       if (this.$route.path === '/' && this.$route.query.kw) this.$router.push('/')
     },
-    logout() {
+    async logout() {
+      try {
+        await http.post('/user/logout')
+      } catch (e) {}
       const dark = sessionStorage.getItem('dark')
       const keepDark = dark === 'true'
       sessionStorage.removeItem('token')
