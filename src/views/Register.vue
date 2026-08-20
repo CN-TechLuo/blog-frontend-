@@ -6,7 +6,7 @@
         <el-input v-model="formData.username" placeholder="请输入用户名" />
       </el-form-item>
       <el-form-item label="密码">
-        <el-input type="password" show-password v-model="formData.password" placeholder="8-50位，须含字母、数字和特殊字符" />
+        <el-input type="password" show-password v-model="formData.password" placeholder="8-50位，含字母、数字、特殊字符" />
       </el-form-item>
       <el-form-item label="邮箱">
         <el-input v-model="formData.email" placeholder="请输入邮箱（可选）" />
@@ -14,18 +14,21 @@
       <el-form-item label="手机号">
         <el-input v-model="formData.phone" placeholder="请输入手机号（可选）" maxlength="11" />
       </el-form-item>
-      <el-form-item prop="agreed">
-        <el-checkbox v-model="agreed">
-          我已阅读并同意
-          <el-link type="primary" @click.stop="$router.push('/agreement')">《用户协议》</el-link> 与
-          <el-link type="primary" @click.stop="$router.push('/privacy')">《隐私政策》</el-link>
-        </el-checkbox>
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="register">注册</el-button>
-        <el-link type="primary" @click="goLogin" style="margin-left:12px">已有账号？去登录</el-link>
+      <el-form-item label="验证码">
+        <CaptchaInput ref="captcha" />
       </el-form-item>
     </el-form>
+    <div class="action-row">
+      <el-button type="primary" @click="register">注册</el-button>
+      <el-link type="primary" @click="goLogin" class="login-link">已有账号？去登录</el-link>
+    </div>
+    <div class="agreement-row">
+      <el-checkbox v-model="agreed">
+        <span>我已阅读并同意</span>
+        <el-link type="primary" @click.stop="$router.push('/agreement')">《用户协议》</el-link>与
+        <el-link type="primary" @click.stop="$router.push('/privacy')">《隐私政策》</el-link>
+      </el-checkbox>
+    </div>
     <div class="browse-link">
       <el-link type="primary" @click="goBrowse($router)">← 暂不注册，返回继续浏览</el-link>
     </div>
@@ -34,11 +37,13 @@
 
 <script>
 import http from '@/utils/http'
+import CaptchaInput from '@/components/CaptchaInput.vue'
 import { redirectQuery, goBrowse } from '@/utils/guestNav'
 import { ElMessage } from 'element-plus'
 
 export default {
   name: 'Register',
+  components: { CaptchaInput },
   data() {
     return {
       formData: {
@@ -91,16 +96,19 @@ export default {
         return
       }
       try {
-        const response = await http.post('/user/register', this.formData)
+        const captcha = this.$refs.captcha ? this.$refs.captcha.getValue() : {}
+        const response = await http.post('/user/register', { ...this.formData, ...captcha })
         if (response.data.success) {
           ElMessage.success(response.data.message)
           this.$router.push({ path: '/login', query: this.redirectQuery(this.$route) })
         } else {
           ElMessage.error(response.data.message)
+          this.$refs.captcha?.refresh()
         }
       } catch (error) {
         const msg = error.response?.data?.message || '网络错误，请稍后重试'
         ElMessage.error(msg)
+        this.$refs.captcha?.refresh()
       }
     }
   }
@@ -116,6 +124,34 @@ export default {
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow);
+}
+.action-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 16px;
+}
+.login-link {
+  margin-left: 12px;
+  white-space: nowrap;
+}
+.agreement-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+  text-align: center;
+}
+.agreement-row :deep(.el-checkbox) {
+  white-space: nowrap;
+  margin-right: 0;
+}
+.agreement-row :deep(.el-checkbox__input) {
+  flex-shrink: 0;
+}
+.agreement-row :deep(.el-checkbox__label) {
+  white-space: nowrap;
+  font-size: 13px;
 }
 .browse-link {
   text-align: center;

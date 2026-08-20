@@ -9,7 +9,10 @@
     </div>
 
     <div v-else-if="article">
-      <h1 class="article-title">{{ article.title }}</h1>
+      <h1 class="article-title">
+        {{ article.title }}
+        <el-tag v-if="article.aiGenerated" type="warning" size="small" effect="dark" class="ai-gen-tag">🤖 AI 生成</el-tag>
+      </h1>
       <div class="meta-bar">
         <div class="author-info">
           <el-avatar :size="36" :src="article.authorAvatar" :style="{ background: article.authorAvatar ? 'transparent' : '#e8e8e8' }">
@@ -40,6 +43,7 @@
         <button :class="['btn-interact', { active: article.isBookmarked }]" @click="toggleBookmark">⭐ 收藏</button>
         <button class="btn-interact" @click="focusComment">💬 {{ article.commentCount || 0 }} 评论</button>
         <button class="btn-interact" @click="shareArticle">🔗 分享</button>
+        <button class="btn-interact" @click="openReport('article', article.id)">🚩 举报</button>
       </div>
 
       <div class="actions" v-if="isAuthor">
@@ -61,6 +65,7 @@
             <div class="comment-body-wrap">
               <div class="comment-header"><span class="comment-user">{{ c.username }}</span><span class="comment-time">{{ formatDate(c.createTime) }}</span>
                 <el-button v-if="c.userId === currentUserId" type="danger" size="small" text @click="deleteComment(c.id)">删除</el-button>
+                <el-button v-if="c.userId !== currentUserId" type="info" size="small" text @click="openReport('comment', c.id)">举报</el-button>
               </div>
               <div class="comment-body">{{ c.content }}</div>
             </div>
@@ -73,6 +78,24 @@
       </div>
     </div>
     <div v-else class="empty">文章不存在</div>
+
+    <el-dialog v-model="reportDialog" title="举报" width="420px" append-to-body>
+      <el-form label-width="80px">
+        <el-form-item label="举报原因">
+          <el-select v-model="reportReason" placeholder="请选择举报原因" style="width:100%">
+            <el-option v-for="r in reportReasons" :key="r" :label="r" :value="r" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="补充说明">
+          <el-input v-model="reportDetail" type="textarea" :rows="3" maxlength="500" show-word-limit
+            placeholder="请描述违规内容（选填）" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="reportDialog = false">取消</el-button>
+        <el-button type="primary" :loading="reporting" @click="submitReport">提交举报</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -90,7 +113,10 @@ export default {
   data() {
     return { article: null, loading: false, currentUserId: null, progress: 0,
       comments: [], commentTotal: 0, commentPage: 1, pageSize: 10, commentText: '', posting: false,
-      isFollowing: false, followLoading: false }
+      isFollowing: false, followLoading: false,
+      reportDialog: false, reportTargetType: '', reportTargetId: null,
+      reportReason: '', reportDetail: '', reporting: false,
+      reportReasons: ['违法违规', '色情低俗', '垃圾广告', '人身攻击', '侵权', '其他'] }
   },
   computed: {
     isAuthor() { return this.article && this.currentUserId === this.article.userId },
@@ -182,6 +208,36 @@ export default {
     async deleteComment(id) {
       try { const r = await http.delete(`/comment/${id}`); if (r.data.success) { this.fetchComments(); ElMessage.success('已删除') } else ElMessage.error(r.data.message) } catch (e) { ElMessage.error('删除失败') }
     },
+    openReport(type, id) {
+      if (!this.requireLogin()) return
+      this.reportTargetType = type
+      this.reportTargetId = id
+      this.reportReason = ''
+      this.reportDetail = ''
+      this.reportDialog = true
+    },
+    async submitReport() {
+      if (!this.reportReason) { ElMessage.warning('请选择举报原因'); return }
+      this.reporting = true
+      try {
+        const r = await http.post('/report', {
+          targetType: this.reportTargetType,
+          targetId: this.reportTargetId,
+          reason: this.reportReason,
+          detail: this.reportDetail
+        })
+        if (r.data.success) {
+          ElMessage.success(r.data.message || '举报已提交')
+          this.reportDialog = false
+        } else {
+          ElMessage.error(r.data.message || '举报失败')
+        }
+      } catch (e) {
+        ElMessage.error(e.response?.data?.message || '举报失败')
+      } finally {
+        this.reporting = false
+      }
+    },
     handleCommentPageChange(p) { this.commentPage = p; this.fetchComments() },
     async deleteArticle() {
       if (!confirm('确定删除这篇文章吗？')) return
@@ -197,6 +253,7 @@ export default {
 .article-detail-container { max-width: 780px; margin: 0 auto; padding: 80px 20px 60px; position: relative; }
 .reading-progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, #667eea, #764ba2); z-index: 200; transition: width 0.1s; }
 .article-title { font-size: 28px; font-weight: 700; line-height: 1.4; margin: 20px 0 16px; color: var(--text); }
+.ai-gen-tag { vertical-align: middle; margin-left: 8px; }
 .meta-bar { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
 .author-info { display: flex; align-items: center; gap: 10px; }
 .author-name { font-weight: 600; font-size: 14px; color: var(--text); }

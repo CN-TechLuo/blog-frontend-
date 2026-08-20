@@ -43,6 +43,12 @@
           placeholder="AI 生成的摘要，可手动编辑" />
       </el-form-item>
 
+      <el-form-item label="AI 标识">
+        <el-checkbox v-model="form.aiGenerated">
+          本文含 AI 生成内容（发布后将显著标识，依据深度合成管理规定）
+        </el-checkbox>
+      </el-form-item>
+
       <el-form-item>
         <el-button type="primary" @click="submit" :loading="submitting">
           {{ isEditMode ? '保存修改' : '发布' }}
@@ -66,7 +72,8 @@ export default {
         title: '',
         content: '',
         coverUrl: '',
-        summary: ''
+        summary: '',
+        aiGenerated: false
       },
       submitting: false,
       aiSummarizing: false,
@@ -100,6 +107,7 @@ export default {
           this.form.content = article.content
           this.form.coverUrl = article.coverUrl || ''
           this.form.summary = article.summary || ''
+          this.form.aiGenerated = !!article.aiGenerated
         } else {
           ElMessage.error(response.data.message || '加载文章失败')
           this.$router.push('/')
@@ -132,6 +140,7 @@ export default {
         const response = await http.post('/ai/summarize', { content: this.form.content })
         if (response.data.success) {
           this.form.summary = response.data.data.result
+          this.form.aiGenerated = true
           ElMessage.success('摘要已生成')
         } else {
           ElMessage.warning(response.data.message || 'AI 摘要生成失败')
@@ -149,6 +158,7 @@ export default {
         const response = await http.post('/ai/polish', { content: this.form.content })
         if (response.data.success) {
           this.form.content = response.data.data.result
+          this.form.aiGenerated = true
           ElMessage.success('润色完成')
         } else {
           ElMessage.warning(response.data.message || 'AI 润色失败')

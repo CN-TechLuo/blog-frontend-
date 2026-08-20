@@ -8,15 +8,23 @@
       <el-form-item label="密码">
         <el-input type="password" show-password v-model="formData.password" placeholder="请输入密码" />
       </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="login">登录</el-button>
-        <el-link type="primary" @click="goRegister" style="margin-left:12px">没有账号？去注册</el-link>
-      </el-form-item>
-      <el-form-item>
-        <el-link type="info" @click="goForgot('forgot-password')">忘记密码？</el-link>
-        <el-link type="info" @click="goForgot('forgot-username')" style="margin-left:16px">忘记账号？</el-link>
+      <el-form-item label="验证码">
+        <CaptchaInput ref="captcha" />
       </el-form-item>
     </el-form>
+    <div class="action-row">
+      <el-button type="primary" @click="login">登录</el-button>
+      <el-link type="primary" @click="goRegister" class="register-link">没有账号？去注册</el-link>
+    </div>
+    <div class="forgot-row">
+      <el-link type="info" @click="goForgot('forgot-password')">忘记密码？</el-link>
+      <el-link type="info" @click="goForgot('forgot-username')" class="forgot-username">忘记账号？</el-link>
+    </div>
+    <div class="agreement-row">
+      <span>登录即代表您已阅读并同意</span>
+      <el-link type="primary" @click="$router.push('/agreement')">《用户协议》</el-link>与
+      <el-link type="primary" @click="$router.push('/privacy')">《隐私政策》</el-link>
+    </div>
     <div class="browse-link">
       <el-link type="primary" @click="goBrowse($router)">← 暂不登录，返回继续浏览</el-link>
     </div>
@@ -25,11 +33,13 @@
 
 <script>
 import http from '@/utils/http'
+import CaptchaInput from '@/components/CaptchaInput.vue'
 import { redirectQuery, goBrowse } from '@/utils/guestNav'
 import { ElMessage } from 'element-plus'
 
 export default {
   name: 'Login',
+  components: { CaptchaInput },
   data() {
     return {
       formData: {
@@ -67,7 +77,8 @@ export default {
         return
       }
       try {
-        const response = await http.post('/user/login', this.formData)
+        const captcha = this.$refs.captcha ? this.$refs.captcha.getValue() : {}
+        const response = await http.post('/user/login', { ...this.formData, ...captcha })
         if (response.data.success) {
           const { token, refreshToken, username, userId } = response.data.data
           sessionStorage.setItem('token', token)
@@ -80,10 +91,12 @@ export default {
           this.$router.push(typeof redirect === 'string' && redirect ? redirect : '/')
         } else {
           ElMessage.error(response.data.message || '登录失败')
+          this.$refs.captcha?.refresh()
         }
       } catch (error) {
         const msg = error.response?.data?.message || '登录失败，请检查用户名或密码'
         ElMessage.error(msg)
+        this.$refs.captcha?.refresh()
       }
     }
   }
@@ -99,6 +112,36 @@ export default {
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow);
+}
+.action-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 16px;
+}
+.register-link {
+  margin-left: 12px;
+  white-space: nowrap;
+}
+.forgot-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+}
+.forgot-username {
+  margin-left: 16px;
+}
+.agreement-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text-secondary, #666);
+  white-space: nowrap;
+  text-align: center;
 }
 .browse-link {
   text-align: center;

@@ -46,6 +46,17 @@
       </el-descriptions>
     </el-card>
 
+    <el-card v-if="userInfo" style="max-width: 500px; margin-top: 20px">
+      <template #header>数据与账号</template>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <el-button type="primary" plain @click="exportData" :loading="exporting">导出我的数据</el-button>
+        <el-button type="danger" plain @click="requestDeleteAccount" :loading="deleting">注销账号</el-button>
+      </div>
+      <div style="font-size:12px;color:#999;margin-top:10px;line-height:1.7">
+        依据《个人信息保护法》：可导出个人数据副本；注销后账号、文章、评论等全部个人数据将被永久删除，且无法恢复。
+      </div>
+    </el-card>
+
     <el-card style="max-width: 500px; margin-top: 20px">
       <template #header>修改密码</template>
       <el-form :model="passwordForm" label-width="100px" :rules="passwordRules" ref="passwordFormRef">
@@ -65,7 +76,7 @@
 
 <script>
 import http from '@/utils/http'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 export default {
   name: 'UserCenter',
@@ -78,6 +89,8 @@ export default {
       nickname: '',
       phoneSaving: false,
       phone: '',
+      exporting: false,
+      deleting: false,
       passwordForm: {
         oldPassword: '',
         newPassword: ''
@@ -163,6 +176,61 @@ export default {
         ElMessage.error('修改失败')
       } finally {
         this.changing = false
+      }
+    },
+    async exportData() {
+      this.exporting = true
+      try {
+        const r = await http.get('/user/export-data')
+        if (r.data.success) {
+          const blob = new Blob([JSON.stringify(r.data.data, null, 2)], { type: 'application/json' })
+          const url = URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = url
+          a.download = `个人数据-${this.userInfo?.username || 'user'}-${new Date().toISOString().slice(0, 10)}.json`
+          document.body.appendChild(a)
+          a.click()
+          document.body.removeChild(a)
+          URL.revokeObjectURL(url)
+          ElMessage.success('数据导出成功')
+        } else {
+          ElMessage.error(r.data.message || '导出失败')
+        }
+      } catch (e) {
+        ElMessage.error('导出失败，请稍后重试')
+      } finally {
+        this.exporting = false
+      }
+    },
+    async requestDeleteAccount() {
+      try {
+        const { value } = await ElMessageBox.prompt(
+          '注销后所有个人数据将永久删除且无法恢复。请输入登录密码确认：',
+          '注销账号',
+          {
+            confirmButtonText: '确认注销',
+            cancelButtonText: '取消',
+            inputType: 'password',
+            inputPlaceholder: '请输入密码',
+            inputValidator: v => (v ? true : '请输入密码'),
+            type: 'warning'
+          }
+        )
+        this.deleting = true
+        const r = await http.post('/user/delete-account', { password: value })
+        if (r.data.success) {
+          ElMessage.success('账号已注销')
+          sessionStorage.clear()
+          this.$router.push('/')
+        } else {
+          ElMessage.error(r.data.message || '注销失败')
+        }
+      } catch (e) {
+        if (e !== 'cancel' && e?.response) {
+          ElMessage.error(e.response.data?.message || '注销失败')
+        }
+      } finally {
+        this.deleting = false
       }
     },
     formatDate(dateStr) {

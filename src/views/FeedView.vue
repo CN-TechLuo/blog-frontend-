@@ -19,7 +19,10 @@
             <span class="card-time">{{ readingTime(item) }} 分钟阅读</span>
           </div>
           <div class="card-body">
-            <h3 class="card-title">{{ item.title }}</h3>
+            <h3 class="card-title">
+              {{ item.title }}
+              <el-tag v-if="item.aiGenerated" type="warning" size="small" effect="plain" class="ai-gen-mini">AI</el-tag>
+            </h3>
             <div class="card-meta">
               <el-avatar :size="20" :src="item.authorAvatar" :style="{ background: item.authorAvatar ? 'transparent' : '#e8e8e8' }">
                 {{ item.authorAvatar ? '' : (item.authorName || '匿').charAt(0) }}
@@ -201,6 +204,7 @@ export default {
 .card-time { background: rgba(0,0,0,0.2); backdrop-filter: blur(4px); padding: 2px 10px; border-radius: 10px; }
 .card-body { padding: 14px; }
 .card-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text); }
+.ai-gen-mini { vertical-align: middle; margin-left: 4px; }
 .card-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
 .dot { margin: 0 2px; }
 .card-excerpt { font-size: 13px; color: var(--text-secondary); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px; }
