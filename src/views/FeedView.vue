@@ -205,10 +205,10 @@ export default {
 .card-body { padding: 14px; }
 .card-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text); }
 .ai-gen-mini { vertical-align: middle; margin-left: 4px; }
-.card-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+.card-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); margin-bottom: 8px; }
 .dot { margin: 0 2px; }
 .card-excerpt { font-size: 13px; color: var(--text-secondary); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px; }
-.card-footer { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 10px; }
+.card-footer { display: flex; gap: 16px; font-size: 11px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 10px; }
 .stat { display: flex; align-items: center; gap: 3px; cursor: pointer; }
 .stat.liked { color: #e74c3c; }
 .stat.bookmarked { color: #e6a23c; }
