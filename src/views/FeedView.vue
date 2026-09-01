@@ -226,5 +226,11 @@ export default {
 .skeleton-line.w80 { width: 80%; } .skeleton-line.w60 { width: 60%; } .skeleton-line.w40 { width: 40%; }
 @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
 
-@media (max-width: 768px) { .feed-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .feed-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 768px) {
+  .feed-grid { grid-template-columns: 1fr; gap: 14px; padding: 0 6px; }
+  .fab { right: 16px; bottom: 16px; width: 46px; height: 46px; font-size: 18px; }
+  .contact-badge { left: 12px; bottom: 12px; font-size: 11px; padding: 6px 10px; max-width: calc(100vw - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-cover { height: 96px; }
+}
 </style>

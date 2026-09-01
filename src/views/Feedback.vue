@@ -191,4 +191,7 @@ export default {
   color: #999;
   padding: 30px;
 }
+@media (max-width: 640px) {
+  .feedback-container { padding: 12px; }
+}
 </style>

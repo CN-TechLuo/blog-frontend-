@@ -289,4 +289,12 @@ export default {
 .skeleton-line.w80 { width: 80%; } .skeleton-line.w60 { width: 60%; } .skeleton-line.w100 { width: 100%; } .skeleton-line.w40 { width: 40%; }
 @keyframes shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
 .empty { text-align: center; padding: 60px; color: var(--text-secondary); }
+@media (max-width: 768px) {
+  .article-detail-container { padding: 60px 14px 40px; }
+  .article-title { font-size: 22px; }
+  .content { font-size: 15px; margin: 18px 0; }
+  .interaction-bar { gap: 10px; flex-wrap: wrap; }
+  .btn-interact { padding: 6px 14px; }
+  .meta-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
 </style>

@@ -204,4 +204,7 @@ export default {
   margin: 50px auto;
   padding: 20px;
 }
+@media (max-width: 640px) {
+  .article-create-container { padding: 12px; }
+}
 </style>

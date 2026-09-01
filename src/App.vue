@@ -14,7 +14,7 @@
           <el-badge :value="unreadCount" :hidden="unreadCount === 0" :max="99">
             <el-button circle size="small" @click="showNotifications = true"><el-icon><Bell /></el-icon></el-button>
           </el-badge>
-          <el-button v-if="userRole === 'admin'" size="small" @click="$router.push('/admin')" style="background:#f56c6c;color:#fff">🛡️</el-button>
+          <el-button v-if="userRole === 'admin'" size="small" @click="$router.push('/admin')" class="btn-admin">🛡️</el-button>
           <el-button circle size="small" @click="toggleDark"><el-icon><Moon v-if="!isDark" /><Sunny v-else /></el-icon></el-button>
           <el-avatar :size="28" :src="userAvatar" :style="{ background: userAvatar ? 'transparent' : '#e8e8e8' }" @click="$router.push('/user')">
             {{ userAvatar ? '' : userInitial }}
@@ -160,7 +160,9 @@ export default {
   --text-secondary: #999;
   --border: #eee;
   --primary: #409EFF;
+  --danger: #f56c6c;
   --header-bg: #fff;
+  --danger: #f56c6c;
   --shadow: 0 2px 12px rgba(0,0,0,0.06);
   --hover-shadow: 0 4px 20px rgba(0,0,0,0.12);
   --mask: rgba(255,255,255,0.5);
@@ -172,6 +174,7 @@ html.dark {
   --text-secondary: #888;
   --border: #2a2a4a;
   --header-bg: #0f3460;
+  --danger: #f78989;
   --shadow: 0 2px 12px rgba(0,0,0,0.3);
   --hover-shadow: 0 4px 20px rgba(0,0,0,0.5);
   --mask: rgba(0,0,0,0.5);
@@ -182,6 +185,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .app-header { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 24px; background: var(--header-bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
 .header-left .logo { font-size: 18px; font-weight: 700; cursor: pointer; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 .header-right { display: flex; align-items: center; gap: 10px; }
+.btn-admin { background: var(--danger); color: #fff; border-color: transparent; }
+.btn-admin:hover, .btn-admin:focus { background: #f78989; color: #fff; }
+
+/* 鍝嶅簲寮忛《閮ㄥ鑸?*/
+@media (max-width: 768px) {
+  .app-header { padding: 0 12px; }
+  .header-center .el-input { width: 40vw; max-width: 160px; }
+  .header-right { gap: 6px; }
+}
 .app-main { min-height: calc(100vh - 52px); }
 
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }

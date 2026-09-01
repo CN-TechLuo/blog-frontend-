@@ -3,7 +3,7 @@
     <el-button type="text" @click="$router.push('/')">&lt; 返回列表</el-button>
     <h2>个人中心</h2>
 
-    <el-card v-if="userInfo" style="max-width: 500px; margin-top: 20px">
+    <el-card v-if="userInfo" class="uc-card">
       <template #header>头像设置</template>
       <div style="display:flex;align-items:center;gap:20px">
         <el-avatar :size="72" :src="userInfo.avatarUrl" :style="{ background: userInfo.avatarUrl ? 'transparent' : '#e8e8e8', fontSize: '28px', color: '#999' }">
@@ -18,7 +18,7 @@
       </div>
     </el-card>
 
-    <el-card v-if="userInfo" style="max-width: 500px; margin-top: 20px">
+    <el-card v-if="userInfo" class="uc-card">
       <template #header>昵称设置</template>
       <div style="display:flex;align-items:center;gap:12px">
         <el-input v-model="nickname" placeholder="设置你的昵称" maxlength="30" show-word-limit style="max-width:260px" />
@@ -26,7 +26,7 @@
       </div>
     </el-card>
 
-    <el-card v-if="userInfo" style="max-width: 500px; margin-top: 20px">
+    <el-card v-if="userInfo" class="uc-card">
       <template #header>绑定手机号</template>
       <div style="display:flex;align-items:center;gap:12px">
         <el-input v-model="phone" placeholder="输入11位手机号" maxlength="11" show-word-limit style="max-width:260px" />
@@ -34,7 +34,7 @@
       </div>
     </el-card>
 
-    <el-card v-if="userInfo" style="max-width: 500px; margin-top: 20px">
+    <el-card v-if="userInfo" class="uc-card">
       <template #header>用户信息</template>
       <el-descriptions :column="1" border>
         <el-descriptions-item label="用户ID">{{ userInfo.id }}</el-descriptions-item>
@@ -46,7 +46,7 @@
       </el-descriptions>
     </el-card>
 
-    <el-card v-if="userInfo" style="max-width: 500px; margin-top: 20px">
+    <el-card v-if="userInfo" class="uc-card">
       <template #header>数据与账号</template>
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
         <el-button type="primary" plain @click="exportData" :loading="exporting">导出我的数据</el-button>
@@ -57,7 +57,7 @@
       </div>
     </el-card>
 
-    <el-card style="max-width: 500px; margin-top: 20px">
+    <el-card class="uc-card">
       <template #header>修改密码</template>
       <el-form :model="passwordForm" label-width="100px" :rules="passwordRules" ref="passwordFormRef">
         <el-form-item label="原密码" prop="oldPassword">
@@ -247,5 +247,9 @@ export default {
   max-width: 600px;
   margin: 50px auto;
   padding: 20px;
+}
+.uc-card { max-width: 500px; margin-top: 20px; width: 100%; }
+@media (max-width: 600px) {
+  .user-center-container { padding: 12px; }
 }
 </style>

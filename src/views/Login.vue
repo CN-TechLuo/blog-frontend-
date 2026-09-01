@@ -149,4 +149,7 @@ export default {
   padding-top: 14px;
   border-top: 1px solid var(--border);
 }
+@media (max-width: 480px) {
+  .login-container { margin: 40px auto; padding: 18px; }
+}
 </style>

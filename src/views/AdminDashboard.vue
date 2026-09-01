@@ -246,6 +246,9 @@ export default {
 <style scoped>
 .admin-dashboard { max-width: 960px; margin: 30px auto; padding: 20px; }
 .stat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 16px; }
-.email-setting { display: flex; gap: 10px; align-items: center; }
+.email-setting { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 @media (max-width: 768px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 768px) {
+  .admin-dashboard { padding: 12px; }
+}
 </style>
