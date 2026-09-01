@@ -1,5 +1,12 @@
 <template>
   <div class="feed-container">
+    <header class="hero">
+      <div class="hero-inner">
+        <h1 class="hero-title">记录 · 分享 · 遇见</h1>
+        <p class="hero-sub">一个专注内容与思考的博客社区</p>
+      </div>
+    </header>
+
     <div class="feed-tabs">
       <button v-for="tab in tabs" :key="tab.value" :class="['tab-btn', { active: activeTab === tab.value }]" @click="handleTabChange(tab.value)">
         {{ tab.icon }} {{ tab.label }}
@@ -66,11 +73,9 @@
     <!-- AI 写作弹窗 -->
     <AiWritingPanel v-model="showAiPanel" />
 
-    <div v-if="!loading && articles.length === 0" class="empty">
-      <p class="empty-icon">📭</p>
-      <p>还没有文章，去发布第一篇吧</p>
+    <EmptyState v-if="!loading && articles.length === 0" icon="📭" text="还没有文章，去发布第一篇吧">
       <el-button type="primary" @click="$router.push('/create')">立即创作</el-button>
-    </div>
+    </EmptyState>
   </div>
 </template>
 
@@ -79,6 +84,7 @@ import http from '@/utils/http'
 import { ElMessage } from 'element-plus'
 import { View, Pointer, ChatDotSquare, Collection } from '@element-plus/icons-vue'
 import AiWritingPanel from '@/components/AiWritingPanel.vue'
+import EmptyState from '@/components/EmptyState.vue'
 
 const GRADS = [
   'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -93,7 +99,7 @@ const GRADS = [
 
 export default {
   name: 'FeedView',
-  components: { View, Pointer, ChatDotSquare, Collection, AiWritingPanel },
+  components: { View, Pointer, ChatDotSquare, Collection, AiWritingPanel, EmptyState },
   data() {
     return {
       activeTab: 'hot', articles: [], total: 0, page: 1, pageSize: 9, loading: false,
@@ -232,5 +238,15 @@ export default {
   .fab { right: 16px; bottom: 16px; width: 46px; height: 46px; font-size: 18px; }
   .contact-badge { left: 12px; bottom: 12px; font-size: 11px; padding: 6px 10px; max-width: calc(100vw - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card-cover { height: 96px; }
+}
+
+/* 首屏氛围条 */
+.hero { margin: 20px 0 8px; padding: 26px 22px; border-radius: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; }
+.hero-inner { text-align: left; }
+.hero-title { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+.hero-sub { font-size: 13px; opacity: 0.85; margin-top: 6px; }
+@media (max-width: 768px) {
+  .hero { margin: 12px 4px 4px; padding: 18px 16px; }
+  .hero-title { font-size: 19px; }
 }
 </style>
