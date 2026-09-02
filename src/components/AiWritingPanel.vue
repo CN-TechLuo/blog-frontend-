@@ -173,19 +173,42 @@ export default {
     onDrag(e) {
       if (!this.dragging) return
       if (this.dragMode === 'move') {
-        this.posX = Math.max(0, Math.min(window.innerWidth - 100, e.clientX - this.dragX))
-        this.posY = Math.max(0, Math.min(window.innerHeight - 40, e.clientY - this.dragY))
+        // 移动钳制：面板至少保留 60px 在视口内，禁止拖出屏幕
+        this.posX = Math.max(60 - this.panelW, Math.min(window.innerWidth - 60, e.clientX - this.dragX))
+        this.posY = Math.max(0, Math.min(window.innerHeight - 60, e.clientY - this.dragY))
       } else if (this.dragMode === 'resize') {
-        this.panelW = Math.max(340, Math.min(700, this.dragW + (e.clientX - (this.posX + this.dragW))))
-        this.panelH = Math.max(380, Math.min(window.innerHeight - 60, this.dragH + (e.clientY - (this.posY + this.dragH))))
+        // 缩放钳制：宽 340-700、高 380-视口内；且右/下边缘不超过视口，防止拖出屏幕
+        const maxW = Math.min(700, window.innerWidth - this.posX - 10)
+        const maxH = Math.min(window.innerHeight - 60, window.innerHeight - this.posY - 10)
+        this.panelW = Math.max(340, Math.min(maxW, this.dragW + (e.clientX - (this.posX + this.dragW))))
+        this.panelH = Math.max(380, Math.min(maxH, this.dragH + (e.clientY - (this.posY + this.dragH))))
+      }
+      this.clampToViewport()
+    },
+    clampToViewport() {
+      const minW = Math.min(340, Math.max(200, window.innerWidth - 20))
+      const minH = Math.min(380, Math.max(240, window.innerHeight - 60))
+      this.panelW = Math.max(minW, Math.min(this.panelW, Math.max(minW, window.innerWidth - 20)))
+      this.panelH = Math.max(minH, Math.min(this.panelH, Math.max(minH, window.innerHeight - 60)))
+      if (this.panelW <= window.innerWidth - 20) {
+        this.posX = Math.max(10, Math.min(this.posX, window.innerWidth - this.panelW - 10))
+      } else {
+        this.posX = Math.max(60 - this.panelW, Math.min(this.posX, window.innerWidth - 60))
+      }
+      if (this.panelH <= window.innerHeight - 20) {
+        this.posY = Math.max(0, Math.min(this.posY, window.innerHeight - this.panelH - 10))
+      } else {
+        this.posY = Math.max(0, Math.min(this.posY, window.innerHeight - 60))
       }
     },
-    stopDrag() { this.dragging = false; document.removeEventListener('mousemove', this.onDrag); document.removeEventListener('mouseup', this.stopDrag) },
+    stopDrag() {
+      this.dragging = false
+      this.clampToViewport()
+      document.removeEventListener('mousemove', this.onDrag)
+      document.removeEventListener('mouseup', this.stopDrag)
+    },
     onWindowResize() {
-      this.posX = Math.min(this.posX, window.innerWidth - 100)
-      this.posY = Math.min(this.posY, window.innerHeight - 40)
-      this.panelW = Math.min(this.panelW, window.innerWidth - 20)
-      this.panelH = Math.min(this.panelH, window.innerHeight - 60)
+      this.clampToViewport()
     },
     close() { this.visible = false; this.$emit('update:modelValue', false) },
     switchMode(m) { this.mode = m },
